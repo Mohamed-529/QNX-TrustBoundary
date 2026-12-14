@@ -212,7 +212,7 @@ def render_topbar(active: str, show_menu: bool = False) -> str:
         {menu_btn}
         <a class="brand-link" href="index.html">
           {BRAND_MARK_SVG}
-          <span class="brand-name">TrustBoundary</span>
+          <span class="brand-name">Naive End</span>
         </a>
         <span class="version-pill">v1.1.0</span>
       </div>

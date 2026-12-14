@@ -215,7 +215,7 @@ def build_index_page(meta: dict[str, str], title: str, steps: list[dict]) -> str
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>The Invisible Trust Boundary — QNX 8.0 Security Codelab</title>
+  <title>The Invisible Trust Boundary — Naive End</title>
   <link rel="stylesheet" href="assets/trustboundary.css">
 </head>
 <body>
@@ -435,7 +435,7 @@ def build_playground_page(pg_data: dict) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Security Decision Lab — TrustBoundary</title>
+  <title>Security Decision Lab — Naive End</title>
   <link rel="stylesheet" href="assets/trustboundary.css">
 </head>
 <body>
@@ -881,7 +881,7 @@ def build_judge_page(claim_data: dict, mut_data: dict, bench_data: dict) -> str:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Evidence Registry &amp; Judge Walkthrough — TrustBoundary</title>
+  <title>Evidence Registry &amp; Judge Walkthrough — Naive End</title>
   <link rel="stylesheet" href="assets/trustboundary.css">
 </head>
 <body>
