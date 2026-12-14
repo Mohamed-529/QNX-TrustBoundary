@@ -3,138 +3,202 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>5-Minute Judge Walkthrough &amp; Claim Registry — QNX-TrustBoundary</title>
-  <style>
-:root { --bg:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --accent:#0F766E; --accent-dark:#115E59; --code-bg:#0F172A; --code-ink:#F8FAFC; --ok:#15803D; --warn:#B45309; --bad:#B91C1C; }
-* { box-sizing:border-box; }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; transition:none !important; } }
-body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
-a { color:#0369A1; }
-a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #0284C7; outline-offset:2px; }
-.skip-link { position:absolute; left:-9999px; top:0; background:#0F172A; color:#FFF; padding:8px 12px; z-index:100; }
-.skip-link:focus { left:8px; top:8px; }
-header.topbar { background:#0F172A; color:#F8FAFC; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-.brand { font-weight:700; font-size:15px; }
-.top-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-.top-actions a, .menu-btn { color:#F8FAFC; text-decoration:none; border:1px solid #334155; padding:6px 10px; border-radius:6px; font-size:13px; background:#1E293B; cursor:pointer; }
-.top-actions a[aria-current="page"] { background:#0F766E; border-color:#14B8A6; font-weight:700; }
-.menu-btn { display:none; }
-.discovery-strip { max-width:1220px; margin:16px auto 0; padding:0 20px; }
-.discovery-card { background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
-.path-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
-.path-box { border:1px solid var(--border); border-radius:8px; padding:12px; background:#F8FAFC; }
-.path-box h2 { margin:0 0 6px; font-size:14px; color:#0F172A; }
-.path-box p { margin:0 0 8px; font-size:12.5px; color:var(--muted); }
-.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,monospace; }
-.badge-verified { background:#DCFCE7; color:#14532D; border:1px solid #86EFAC; }
-.badge-model { background:#FEF3C7; color:#78350F; border:1px solid #FCD34D; }
-.badge-na { background:#E2E8F0; color:#334155; border:1px solid #CBD5E1; }
-.badge-bad { background:#FEE2E2; color:#7F1D1D; border:1px solid #FCA5A5; }
-.layout { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:300px 1fr; gap:20px; padding:16px 20px 24px; }
-nav.steps { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; height:fit-content; position:sticky; top:16px; }
-.step-btn { width:100%; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:10px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--ink); margin-bottom:4px; }
-.step-btn:hover { background:#F1F5F9; }
-.step-btn[aria-current="step"] { background:#CCFBF1; border-color:var(--accent); font-weight:700; color:#134E4A; }
-main.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:26px; min-width:0; }
-.progress-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:13px; color:var(--muted); flex-wrap:wrap; }
-progress { width:100%; height:8px; accent-color:var(--accent); margin-bottom:18px; }
-.step-pane { display:none; }
-.step-pane.active { display:block; }
-.code-wrap { margin:14px 0; border-radius:8px; overflow:hidden; border:1px solid #1E293B; }
-.code-head { background:#1E293B; color:#E2E8F0; padding:6px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-family:ui-monospace,monospace; }
-.copy-btn { background:#334155; color:#F8FAFC; border:1px solid #475569; border-radius:4px; padding:3px 8px; cursor:pointer; font-size:12px; }
-pre { margin:0; padding:14px; background:var(--code-bg); color:var(--code-ink); overflow-x:auto; font-size:13px; line-height:1.45; }
-code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:#E2E8F0; color:#0F172A; padding:1px 4px; border-radius:4px; font-size:0.92em; }
-pre code { background:transparent; color:inherit; padding:0; }
-blockquote { margin:14px 0; padding:10px 14px; border-left:4px solid var(--accent); background:#F0FDFA; color:#134E4A; border-radius:0 6px 6px 0; }
-figure.diagram { margin:18px 0; padding:12px; border:1px solid var(--border); border-radius:8px; background:#FFFFFF; text-align:center; }
-figure.diagram img { max-width:100%; height:auto; }
-figure.diagram figcaption { margin-top:8px; font-size:12px; color:var(--muted); }
-.table-wrap { overflow-x:auto; margin:14px 0; }
-table { width:100%; border-collapse:collapse; font-size:13px; }
-th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
-th { background:#F1F5F9; }
-.pager { display:flex; justify-content:space-between; margin-top:26px; padding-top:16px; border-top:1px solid var(--border); }
-.pager button, .btn-primary { background:var(--accent); color:#FFFFFF; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; font-size:13px; }
-.pager button[disabled] { background:#94A3B8; cursor:not-allowed; }
-.pg-wrap { max-width:1120px; margin:20px auto; padding:0 16px 32px; }
-.controls-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
-.ctrl label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px; }
-.ctrl select { width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:#FFFFFF; color:#0F172A; font-size:13px; }
-.pipeline { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:16px 0; }
-.pipe-node { border:2px solid var(--border); border-radius:8px; padding:10px 8px; background:#F8FAFC; font-size:12px; text-align:center; }
-.pipe-node.pass { border-color:#15803D; background:#F0FDF4; color:#14532D; }
-.pipe-node.deny { border-color:#B91C1C; background:#FEF2F2; color:#7F1D1D; }
-.pipe-node.skip { border-style:dashed; color:#64748B; background:#F1F5F9; }
-.pipe-node strong { display:block; margin-bottom:4px; font-size:11.5px; }
-.challenge-row { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
-.ch-btn { border:1px solid var(--border); background:#F8FAFC; padding:7px 11px; border-radius:6px; cursor:pointer; font-size:12.5px; color:#0F172A; font-weight:600; }
-.ch-btn:hover { background:#E2E8F0; }
-@media (max-width:860px) {
-  .layout, .path-grid, .controls-grid, .pipeline { grid-template-columns:1fr; }
-  .layout { padding:12px; }
-  .discovery-strip { padding:0 12px; }
-  .menu-btn { display:inline-block; }
-  nav.steps { display:none; position:static; }
-  nav.steps.open { display:block; }
-}
-</style>
+  <title>Evidence Registry &amp; Judge Walkthrough — TrustBoundary</title>
+  <link rel="stylesheet" href="assets/trustboundary.css">
 </head>
 <body>
-  <a class="skip-link" href="#judge-main">Skip to judge walkthrough</a>
-  <header class="topbar">
-    <div class="brand">QNX-TrustBoundary — 5-Minute Judge Walkthrough &amp; Evidence Registry</div>
-    <div class="top-actions">
-      
-      <a href="index.html" >Codelab (55m)</a>
-      <a href="playground.html" >Decision Playground</a>
-      <a href="judge-walkthrough.html" aria-current="page">5-Min Judge &amp; Claims</a>
-      <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+  <a class="skip-link" href="#judge-main">Skip to technical review</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        
+        <a class="brand-link" href="index.html">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#172B4D"/><path d="M6.5 7.5H17.5V16.5H6.5V7.5Z" stroke="#F48120" stroke-width="1.6" stroke-dasharray="2.5 1.5"/><path d="M12 7.5V16.5" stroke="#635BDB" stroke-width="1.8"/><circle cx="9.25" cy="12" r="1.5" fill="#FFFFFF"/><circle cx="14.75" cy="12" r="1.5" fill="#16845B"/></svg>
+          <span class="brand-name">TrustBoundary</span>
+        </a>
+        <span class="version-pill">v1.1.0</span>
+      </div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="index.html" >Codelab</a>
+        <a href="playground.html" >Playground</a>
+        <a href="judge-walkthrough.html" aria-current="page">Evidence</a>
+        <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+      </nav>
     </div>
   </header>
-  <div class="pg-wrap">
-    <main class="card" id="judge-main" tabindex="-1">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
-        <span class="badge badge-verified">RECORDED NATIVE QNX 8.0.0 EVIDENCE · NO SDK REQUIRED TO INSPECT</span>
-        <a class="btn-primary" href="downloads/qnx-trustboundary-evidence-bundle.tar.gz" download>Download Sanitized Evidence Bundle (.tar.gz)</a>
+
+  <main class="page-container prose" id="judge-main" tabindex="-1">
+    <!-- Opening Section -->
+    <section class="review-hero" aria-label="Technical review overview">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>FIVE-MINUTE TECHNICAL REVIEW</div>
+        <h1>Evidence-First Judge Walkthrough</h1>
+        <p><strong>The Security Problem:</strong> Opening a QNX device node (<code>/dev/trustlab</code>) does not mean the caller should be trusted with every custom <code>devctl()</code> command. Permissive device nodes or missing <code>io_devctl()</code> checks allow read-only clients to mutate state.</p>
+        <p><strong>The Two-Layer Solution:</strong> Combine Layer 1 mount-point security policy (<code>secpol_resmgr_attach()</code>, fail-closed) with Layer 2 kernel-attested caller identity (<code>ConnectClientInfoExt()</code>), open-mode verification (<code>ocb-&gt;ioflag &amp; _IO_FLAG_WR</code>), and payload bounds validation.</p>
+        <p style="font-size:13.5px;margin-bottom:0;"><span class="badge badge-ok">RECORDED NATIVE QNX 8.0.0 EVIDENCE</span> &nbsp;Executed on genuine QNX 8.0.0 (<code>x86_64</code> QEMU/KVM). No SDK required to inspect.</p>
       </div>
-      <h1>Five-Minute Judge Walkthrough — The Invisible Trust Boundary</h1>
-<blockquote><p><strong>Important:</strong> All QNX 8.0 terminal outputs, audit logs, and test counts shown in this walkthrough are <strong>recorded evidence</strong> from genuine native QNX 8.0.0 (<code>x86_64</code> QEMU/KVM) execution (<code>evidence/verification_results.json</code>), so judges can evaluate the complete engineering depth without installing QNX SDP 8.0.</p></blockquote>
-<h2>1. The Problem (30 seconds)</h2>
-<p>Opening a QNX device node (<code>/dev/trustlab</code>) does <strong>not</strong> mean the client should be trusted with every custom <code>devctl()</code> command. Legacy resource managers using <code>resmgr_attach()</code> often expose permissive device nodes (<code>0666</code>) and execute <code>io_devctl()</code> handlers without verifying either the caller&#x27;s QNX kernel credentials or the file descriptor&#x27;s open mode (<code>O_RDONLY</code> vs <code>O_RDWR</code>).</p>
-<h2>2. Two-Layer QNX 8.0 Architecture (60 seconds)</h2>
-<p><code>QNX-TrustBoundary</code> teaches developers a progressive migration across three diffable native C11 stages:</p>
-<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Attachment</th><th>Command Auth</th><th>Observed Result on QNX 8.0 (Recorded)</th></tr></thead><tbody><tr><td><strong>Stage A (Legacy)</strong></td><td><code>resmgr_attach()</code> (<code>0666</code>, <code>0:0</code>)</td><td>None (<code>claimed_uid</code> trusted)</td><td>Guest (<code>1001</code>) opens <code>O_RDONLY</code> and sets <code>rpm=3100</code> (<code>claimed_uid=1003</code>)</td></tr><tr><td><strong>Stage B (Policy Only)</strong></td><td><code>secpol_resmgr_attach()</code> + <code>trustlab.secpol</code></td><td>None (<code>io_devctl</code> unprotected)</td><td>Guest (<code>1001</code>) blocked (<code>EACCES</code>); <strong>Observer (<code>1002</code>) still sets <code>rpm=2800</code> over <code>O_RDONLY</code></strong></td></tr><tr><td><strong>Stage C (Hardened)</strong></td><td><code>secpol_resmgr_attach()</code> + <code>0600</code> fail-closed</td><td><code>ConnectClientInfoExt()</code> + <code>ocb-&gt;ioflag</code> + bounds</td><td>Observer <code>CONTROL</code> denied (<code>EBADF</code>); spoofed UID ignored; Operator <code>O_RDWR</code> <code>OK</code></td></tr></tbody></table></div>
-<h2>3. Native QNX 8.0 APIs Used</h2>
-<ul><li><strong>Layer 1 (Device Access):</strong> <code>secpolcompile</code>, <code>secpol_resmgr_attach()</code>, <code>IOFUNC_PC_ACL</code>, <code>mount_point 1003:1003 { rw------- u:1002:r } /dev/trustlab;</code> (mount-point-only policy — no <code>secpolpush</code> needed).</li><li><strong>Layer 2 (Command Authorization):</strong> <code>ConnectClientInfoExt(ctp-&gt;info.scoid, &amp;cinfo, _NTO_CLIENTINFO_GETGROUPS)</code>, <code>ClientInfoExtFree(&amp;cinfo)</code>, <code>ocb-&gt;ioflag &amp; _IO_FLAG_WR</code>, and <code>ctp-&gt;info.srcmsglen</code> / <code>dstmsglen</code> framing checks.</li></ul>
-<h2>4. Recorded Evidence Highlights (<code>34/34 PASSED</code>)</h2>
-<ul><li><strong>Stage C Fail-Closed:</strong> Missing or non-matching policy -&gt; <code>[AUDIT] stage=C decision=FATAL ... reason=security_policy_missing_or_nonmatching</code> (exits <code>3</code>, <code>/dev/trustlab</code> absent).</li><li><strong>Spoofed Identity Rejected:</strong> Observer (<code>1002</code>) passing <code>--claim-role operator --claim-uid 1003</code> -&gt; <code>CMD_DENIED</code> (<code>rc=9</code>), <code>setpoint_rpm</code> preserved.</li><li><strong>Malformed Payloads Rejected:</strong> <code>truncated</code>, <code>bad_version</code>, <code>bad_rpm</code>, <code>bad_flags</code> (<code>EINVAL=22</code>), <code>unknown_cmd</code> (<code>ENOTTY=25</code>).</li><li><strong>Learner Challenge (<code>DCMD_TRUSTLAB_SELF_TEST</code>):</strong> Parameter-tiered <code>QUICK</code> (<code>Observer</code>/<code>Operator</code> <code>O_RDONLY</code>) vs <code>DEEP</code> (<code>Operator</code> <code>O_RDWR</code> only) verified <code>6/6</code> on QNX 8.0 (<code>evidence/challenge_verification.txt</code>).</li></ul>
-<h2>5. Five-Command Reproduction (With QNX SDP 8.0 + QEMU)</h2>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>git clone https://github.com/Mohamed-529/QNX-TrustBoundary.git &amp;&amp; cd QNX-TrustBoundary
-./scripts/start_target.sh
-source /opt/qnx/qnx800/qnxsdp-env.sh &amp;&amp; make clean all
-python3 tests/run_verification_suite.py
-./scripts/reset_target.sh</code></pre></div>
-      <hr>
+      <div class="review-actions-card">
+        <div style="font-family:var(--font-mono);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-secondary);">Audit Artifacts</div>
+        <a class="btn btn-primary" href="downloads/qnx-trustboundary-evidence-bundle.tar.gz" download>Download Evidence Bundle (.tar.gz)</a>
+        <a class="btn btn-secondary" href="playground.html">Open Security Decision Lab</a>
+        <div class="review-links">
+          <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub Repo &#8599;</a>
+          <a href="https://github.com/Mohamed-529/QNX-TrustBoundary/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">Release v1.1.0 &#8599;</a>
+          <a href="https://github.com/qnx/codelabs/pull/152" target="_blank" rel="noopener noreferrer">QNX Upstream PR #152 &#8599;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compact 6-Metric Verification Matrix -->
+    <section aria-label="Verification matrix">
+      <div class="matrix-6">
+        <div class="metric-tile"><strong>34/34</strong><span>Native core verification</span></div>
+        <div class="metric-tile"><strong>5/5</strong><span>Security mutations detected</span></div>
+        <div class="metric-tile"><strong>6/6</strong><span>Native learner challenges</span></div>
+        <div class="metric-tile"><strong>6/6</strong><span>Industrial PLC adaptation</span></div>
+        <div class="metric-tile"><strong>12/12</strong><span>Host &amp; CI hygiene tests</span></div>
+        <div class="metric-tile"><strong>35/35</strong><span>SHA-256 integrity checks</span></div>
+      </div>
+    </section>
+
+    <!-- Prominent Three-Stage Engineering Transformation -->
+    <section aria-label="Three-stage transformation">
+      <h2>Three-Stage Engineering Transformation</h2>
+      <div class="stages-grid">
+        <div class="stage-card stage-a">
+          <div><span class="badge badge-deny">VULNERABLE BASELINE</span></div>
+          <h3>Stage A — Legacy</h3>
+          <p>Permissive attachment (<code>0666</code>) and missing command authorization. Trusts client-supplied <code>claimed_uid</code>.</p>
+          <pre class="stage-snippet">resmgr_attach(dpp, &amp;attr,
+  "/dev/trustlab", _FTYPE_ANY,
+  0, &amp;connect_funcs, &amp;io_funcs,
+  &amp;dev_attr); /* mode 0666 */</pre>
+          <div style="font-size:12.5px;color:var(--status-deny);font-weight:600;">Recorded: Guest (1001) opens O_RDONLY &amp; sets RPM=3100.</div>
+        </div>
+        <div class="stage-card stage-b">
+          <div><span class="badge badge-security">LAYER 1 ONLY · GAP REMAINS</span></div>
+          <h3>Stage B — Policy Migration</h3>
+          <p>Mount-point policy restricts <code>open()</code>, blocking Guest, but <code>io_devctl()</code> still lacks per-command authorization.</p>
+          <pre class="stage-snippet">secpol_resmgr_attach(NULL, dpp,
+  &amp;attr, "/dev/trustlab", ...,
+  "trustlab_dev", NULL);
+/* io_devctl() still unprotected */</pre>
+          <div style="font-size:12.5px;color:var(--status-warn);font-weight:600;">Recorded: Guest blocked (EACCES); Observer still mutates over O_RDONLY.</div>
+        </div>
+        <div class="stage-card stage-c">
+          <div><span class="badge badge-ok">TWO-LAYER HARDENED</span></div>
+          <h3>Stage C — Hardened</h3>
+          <p>Fail-closed <code>perms_set</code> check, kernel-attested UID via <code>ConnectClientInfoExt()</code>, <code>ocb-&gt;ioflag</code>, and bounds validation.</p>
+          <pre class="stage-snippet">if (!perms_set) return EXIT_FAILURE;
+ConnectClientInfoExt(ctp-&gt;rcvid,
+  &amp;info, 0);
+/* verify euid + _IO_FLAG_WR + bounds */</pre>
+          <div style="font-size:12.5px;color:var(--status-ok);font-weight:600;">Recorded: Observer CONTROL denied (EBADF); spoofed UID ignored.</div>
+        </div>
+      </div>
+      <figure class="diagram">
+        <img src="assets/00-hero-architecture.svg" alt="Stage C Two-Layer Trust Boundary Architecture Diagram" loading="lazy">
+        <figcaption>Stage C request flow across Layer 1 (mount-point security policy) and Layer 2 (kernel-attested command authorization).</figcaption>
+      </figure>
+    </section>
+
+    <!-- Role-Operation Authorization Matrix -->
+    <section aria-label="Role-operation authorization matrix">
+      <h2>Role-Operation Authorization Matrix (Recorded QNX 8.0)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Identity (Kernel UID)</th>
+              <th>Operation</th>
+              <th>Stage A (Legacy)</th>
+              <th>Stage B (Policy Only)</th>
+              <th>Stage C (Hardened)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Guest</strong> (<code>1001</code>)</td><td><code>open(O_RDONLY)</code> &rarr; <code>CONTROL</code></td><td><span class="badge badge-deny">ALLOW (GAP)</span></td><td><span class="badge badge-ok">OPEN_DENIED (13)</span></td><td><span class="badge badge-ok">OPEN_DENIED (13)</span></td></tr>
+            <tr><td><strong>Observer</strong> (<code>1002</code>)</td><td><code>open(O_RDONLY)</code> &rarr; <code>TELEMETRY</code></td><td><span class="badge badge-neutral">OK (0)</span></td><td><span class="badge badge-ok">OK (0)</span></td><td><span class="badge badge-ok">OK (0)</span></td></tr>
+            <tr><td><strong>Observer</strong> (<code>1002</code>)</td><td><code>open(O_RDONLY)</code> &rarr; <code>CONTROL</code> (spoof 1003)</td><td><span class="badge badge-deny">ALLOW (GAP)</span></td><td><span class="badge badge-deny">ALLOW (GAP)</span></td><td><span class="badge badge-ok">CMD_DENIED (9 EBADF)</span></td></tr>
+            <tr><td><strong>Observer</strong> (<code>1002</code>)</td><td><code>open(O_RDWR)</code></td><td><span class="badge badge-deny">ALLOW (GAP)</span></td><td><span class="badge badge-ok">OPEN_DENIED (13)</span></td><td><span class="badge badge-ok">OPEN_DENIED (13)</span></td></tr>
+            <tr><td><strong>Operator</strong> (<code>1003</code>)</td><td><code>open(O_RDONLY)</code> &rarr; <code>CONTROL</code></td><td><span class="badge badge-deny">ALLOW (GAP)</span></td><td><span class="badge badge-deny">ALLOW (GAP)</span></td><td><span class="badge badge-ok">CMD_DENIED (9 EBADF)</span></td></tr>
+            <tr><td><strong>Operator</strong> (<code>1003</code>)</td><td><code>open(O_RDWR)</code> &rarr; <code>CONTROL</code> (valid)</td><td><span class="badge badge-neutral">OK (0)</span></td><td><span class="badge badge-ok">OK (0)</span></td><td><span class="badge badge-ok">OK (0)</span></td></tr>
+            <tr><td><strong>Operator</strong> (<code>1003</code>)</td><td><code>open(O_RDWR)</code> &rarr; <code>CONTROL</code> (bad RPM)</td><td><span class="badge badge-deny">ALLOW (GAP)</span></td><td><span class="badge badge-deny">ALLOW (GAP)</span></td><td><span class="badge badge-ok">CMD_INVALID (22 EINVAL)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Security Mutation Comparison Table -->
+    <section aria-label="Security mutation testing">
       <h2>Mutation-Proven Security (X06 — 5/5 Detected on QNX 8.0)</h2>
+      <p>Five single-fault mutations were injected into isolated temporary copies of Stage C, compiled natively with <code>qcc</code>, and executed on QNX 8.0. Every broken security check was caught by the automated suite, and original source hashes remained intact.</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>Injected Fault</th><th>Hardened Stage C</th><th>Mutant Behavior</th><th>Status</th></tr></thead>
-          <tbody><tr><td><code>M1_REMOVE_IDENTITY_CHECK</code></td><td>Remove trusted identity enforcement for CONTROL/RESET</td><td><code>CMD_DENIED (rc=1)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr><tr><td><code>M2_TRUST_CLAIMED_UID</code></td><td>Replace kernel-attested euid with client-supplied claimed_uid</td><td><code>CMD_DENIED (rc=1)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr><tr><td><code>M3_DISABLE_PAYLOAD_VALIDATION</code></td><td>Disable control payload bounds/ABI/RPM validation</td><td><code>CMD_INVALID (rc=22)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr><tr><td><code>M4_DISABLE_FAIL_CLOSED_POLICY</code></td><td>Disable fail-closed policy enforcement when policy is absent</td><td><code>FATAL (rc=3)</code></td><td><code>STAGE_C_READY (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr><tr><td><code>M5_DISABLE_IOFLAG_CHECK</code></td><td>Disable command open-mode (ocb-&gt;ioflag &amp; _IO_FLAG_WR) validation</td><td><code>CMD_DENIED (rc=9)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr></tbody>
+          <thead><tr><th>Mutation ID</th><th>Injected Fault</th><th>Hardened Stage C</th><th>Mutant Behavior</th><th>Status</th></tr></thead>
+          <tbody><tr><td><code>M1_REMOVE_IDENTITY_CHECK</code></td><td>Remove trusted identity enforcement for CONTROL/RESET</td><td><code>CMD_DENIED (rc=1)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-ok'>DETECTED</span></td></tr><tr><td><code>M2_TRUST_CLAIMED_UID</code></td><td>Replace kernel-attested euid with client-supplied claimed_uid</td><td><code>CMD_DENIED (rc=1)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-ok'>DETECTED</span></td></tr><tr><td><code>M3_DISABLE_PAYLOAD_VALIDATION</code></td><td>Disable control payload bounds/ABI/RPM validation</td><td><code>CMD_INVALID (rc=22)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-ok'>DETECTED</span></td></tr><tr><td><code>M4_DISABLE_FAIL_CLOSED_POLICY</code></td><td>Disable fail-closed policy enforcement when policy is absent</td><td><code>FATAL (rc=3)</code></td><td><code>STAGE_C_READY (rc=0)</code></td><td><span class='badge badge-ok'>DETECTED</span></td></tr><tr><td><code>M5_DISABLE_IOFLAG_CHECK</code></td><td>Disable command open-mode (ocb-&gt;ioflag &amp; _IO_FLAG_WR) validation</td><td><code>CMD_DENIED (rc=9)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-ok'>DETECTED</span></td></tr></tbody>
         </table>
       </div>
-      <h2>Native Security Overhead Benchmark (X09 — ClockCycles() on QNX 8.0 QEMU/KVM)</h2>
-      <p>Observed P50 across 3 alternating trials (N=600 per stage/op): <code>DCMD_CONTROL</code> went from <strong>1568.0 us</strong> (Stage A) to <strong>1740.3 us</strong> (Stage C, +10.99%). <code>DCMD_TELEMETRY</code> went from <strong>5.7 us</strong> (Stage A) to <strong>1460.9 us</strong> (Stage C) because Stage C logged synchronous <code>fprintf(stderr)+fflush()</code> on every read—an empirical real-time lesson to keep synchronous audit I/O off high-frequency telemetry paths.</p>
-      <figure class="diagram"><img src="assets/07-security-overhead-chart.svg" alt="QNX 8.0 Security Enforcement Latency Comparison across Stages A, B, and C" loading="lazy"><figcaption>Native ClockCycles() P50 bars and P95 cap markers (QEMU/KVM — observed max is not proven WCET).</figcaption></figure>
-      <hr>
-      <h2>Claim &rarr; Evidence &rarr; Reproduce Registry (X10 — 15 Claims)</h2>
+    </section>
+
+    <!-- Real-Time Benchmark Visualization -->
+    <section aria-label="Native security overhead benchmark">
+      <h2>Real-Time Security Overhead Benchmark (X09 — 5,400 Native Samples)</h2>
+      <p>Measured with QNX <code>ClockCycles()</code> across 3 alternating trial orderings (<code>N = 600</code> per stage/operation). <code>DCMD_CONTROL</code> P50 moved from <strong>1568.0 &micro;s</strong> (Stage A) to <strong>1740.3 &micro;s</strong> (Stage C, <code>+10.99%</code>). <code>DCMD_TELEMETRY</code> moved from <strong>5.7 &micro;s</strong> (Stage A) to <strong>1460.9 &micro;s</strong> (Stage C) because Stage C performed synchronous <code>fprintf(stderr) + fflush()</code> audit logging on every high-frequency read—demonstrating why real-time loops should log denials or use lock-free rings.</p>
+      <figure class="diagram">
+        <img src="assets/07-security-overhead-chart.svg" alt="QNX 8.0 Security Enforcement Latency Comparison across Stages A, B, and C" loading="lazy">
+        <figcaption>Native ClockCycles() P50 bars and P95 cap markers on QNX 8.0.0 QEMU/KVM (observed max is not proven WCET).</figcaption>
+      </figure>
+    </section>
+
+    <!-- Four Industry Adaptation Blueprints -->
+    <section aria-label="Industry adaptation blueprints">
+      <h2>Four Industry Adaptation Blueprints (X08)</h2>
+      <div class="adapt-grid">
+        <div class="adapt-card">
+          <span class="badge badge-ok">6/6 NATIVE PASS</span>
+          <h3>Industrial Automation</h3>
+          <p>Natively compiled and verified <code>/dev/plc_mock</code> resource manager enforcing SCADA Observer vs PLC Operator boundaries.</p>
+        </div>
+        <div class="adapt-card">
+          <span class="badge badge-neutral">BLUEPRINT</span>
+          <h3>Automotive Gateways</h3>
+          <p>Separates diagnostic telemetry readers from safety-gated calibration and actuator-bus control commands.</p>
+        </div>
+        <div class="adapt-card">
+          <span class="badge badge-neutral">BLUEPRINT</span>
+          <h3>Medical Devices</h3>
+          <p>Isolates patient-monitor read-only consumers from clinician-authorized infusion or therapy configuration commands.</p>
+        </div>
+        <div class="adapt-card">
+          <span class="badge badge-neutral">BLUEPRINT</span>
+          <h3>Robotics &amp; Motion</h3>
+          <p>Prevents state-estimation subscribers from issuing motion-setpoint or emergency-reset commands over shared device nodes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fifteen-Claim Evidence Registry -->
+    <section aria-label="Fifteen-claim evidence registry">
+      <h2>Fifteen-Claim Evidence Registry (X10 — 15 Claims)</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>ID</th><th>Claim &amp; Status</th><th>Source &amp; Recorded Evidence</th><th>Reproduction Command</th><th>Known Limitations</th></tr></thead>
-          <tbody><tr><td><code>C01</code></td><td>Genuine QNX 8.0.0 x86_64 execution<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>scripts/health_check.sh</code><br><code>evidence/02_target_boot_and_ssh.txt</code></td><td><code>./scripts/health_check.sh</code></td><td>QEMU/KVM virtual machine, not physical ARM64 board.</td></tr><tr><td><code>C02</code></td><td>Legacy Stage A permits unprivileged O_RDONLY control<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_a_legacy.c</code><br><code>evidence/verification_results.json#stage_a_guest_ro_control_bypass</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Intentional educational vulnerability on mock /dev/trustlab.</td></tr><tr><td><code>C03</code></td><td>Mount-point policy enforces owner &amp; ACL via secpol_resmgr_attach()<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>policies/trustlab.secpol</code><br><code>evidence/verification_results.json#stage_b_acl_ownership</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Mount-point-only policy (no full system-wide secpolpush).</td></tr><tr><td><code>C04</code></td><td>Policy-only Stage B leaves O_RDONLY -&gt; CONTROL command gap<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_b_policy.c</code><br><code>evidence/verification_results.json#stage_b_observer_ro_control_gap</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Demonstrates why Layer 1 without Layer 2 is incomplete.</td></tr><tr><td><code>C05</code></td><td>Stage C enforces kernel-attested identity via ConnectClientInfoExt()<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_auth.c</code><br><code>evidence/mutation_results.json#M1_REMOVE_IDENTITY_CHECK</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Isolated multi-writer ACL test proves Layer 2 UID enforcement.</td></tr><tr><td><code>C06</code></td><td>Stage C rejects spoofed claimed_uid / claimed_role<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/mutation_results.json#M2_TRUST_CLAIMED_UID</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Observer UID 1002 claiming 1003 denied with EPERM/EBADF.</td></tr><tr><td><code>C07</code></td><td>Stage C rejects malformed payloads and unsupported DCMDs<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_auth.c</code><br><code>evidence/verification_results.json#stage_c_malformed_bad_rpm</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Tested 5 malformed/unsupported variants (EINVAL=22, ENOTTY=25).</td></tr><tr><td><code>C08</code></td><td>Stage C fails closed when policy is missing or non-matching<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/verification_results.json#stage_c_missing_policy_fail_closed</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Exits 3 and detaches /dev/trustlab when perms_set == false.</td></tr><tr><td><code>C09</code></td><td>Authorized Operator (1003) &amp; Observer (1002) operations succeed<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/verification_results.json#stage_c_operator_rw_control_ok</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Verified on mock state (1200 -&gt; 2450 -&gt; 1200 RPM).</td></tr><tr><td><code>C10</code></td><td>Denied &amp; malformed requests preserve mock device state<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_state.c</code><br><code>evidence/verification_results.json#stage_c_state_preserved_after_denials_and_malformed</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Verified rpm=2450, denied=6, last_uid=1003 unchanged.</td></tr><tr><td><code>C11</code></td><td>Security mutation testing detects 5/5 regressions<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>tests/run_security_mutations.py</code><br><code>evidence/mutation_report.md</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Covers 5 targeted mutations; does not prove absence of all bugs.</td></tr><tr><td><code>C12</code></td><td>Reusable template adapts natively to Industrial PLC (/dev/plc_mock)<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>adaptations/industrial_plc/plc_resmgr.c</code><br><code>evidence/adaptation_industrial_verification.txt</code></td><td><code>./adaptations/industrial_plc/verify_industrial_plc.sh</code></td><td>Mock PLC adaptation only; not IEC 61508 certified.</td></tr><tr><td><code>C13</code></td><td>Native ClockCycles() overhead measured (CONTROL +10.99%, TELEMETRY stderr sync cost 5.745-&gt;1460.888 us)<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>benchmarks/trustlab_bench.c</code><br><code>evidence/security_overhead_report.md</code></td><td><code>python3 benchmarks/run_benchmark.py</code></td><td>QEMU/KVM timing; observed max is not a proven WCET.</td></tr><tr><td><code>C14</code></td><td>Clean cold-run reproduces from GitHub clone in 35s<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>Makefile</code><br><code>FINAL_EXECUTION_REPORT.md</code></td><td><code>git clone ... &amp;&amp; make clean all &amp;&amp; python3 tests/run_verification_suite.py</code></td><td>Requires QNX SDP 8.0 and isolated QEMU target.</td></tr><tr><td><code>C15</code></td><td>Learner validation protocol prepared (human session pending)<br><span class='badge badge-model'>PENDING_HUMAN_VALIDATION</span></td><td><code>validation/LEARNER_PROTOCOL.md</code><br><code>validation/LEARNER_FINDINGS.md</code></td><td><code>See validation/LEARNER_CHECKLIST.md</code></td><td>Author-side clean walkthrough completed; external human participant pending.</td></tr></tbody>
+          <thead><tr><th>ID</th><th>Claim &amp; Provenance</th><th>Source &amp; Evidence</th><th>Reproduction Command</th><th>Known Limitations</th></tr></thead>
+          <tbody><tr><td><code>C01</code></td><td>Genuine QNX 8.0.0 x86_64 execution<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>scripts/health_check.sh</code><br><code>evidence/02_target_boot_and_ssh.txt</code></td><td><code>./scripts/health_check.sh</code></td><td>QEMU/KVM virtual machine, not physical ARM64 board.</td></tr><tr><td><code>C02</code></td><td>Legacy Stage A permits unprivileged O_RDONLY control<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_a_legacy.c</code><br><code>evidence/verification_results.json#stage_a_guest_ro_control_bypass</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Intentional educational vulnerability on mock /dev/trustlab.</td></tr><tr><td><code>C03</code></td><td>Mount-point policy enforces owner &amp; ACL via secpol_resmgr_attach()<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>policies/trustlab.secpol</code><br><code>evidence/verification_results.json#stage_b_acl_ownership</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Mount-point-only policy (no full system-wide secpolpush).</td></tr><tr><td><code>C04</code></td><td>Policy-only Stage B leaves O_RDONLY -&gt; CONTROL command gap<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_b_policy.c</code><br><code>evidence/verification_results.json#stage_b_observer_ro_control_gap</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Demonstrates why Layer 1 without Layer 2 is incomplete.</td></tr><tr><td><code>C05</code></td><td>Stage C enforces kernel-attested identity via ConnectClientInfoExt()<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_auth.c</code><br><code>evidence/mutation_results.json#M1_REMOVE_IDENTITY_CHECK</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Isolated multi-writer ACL test proves Layer 2 UID enforcement.</td></tr><tr><td><code>C06</code></td><td>Stage C rejects spoofed claimed_uid / claimed_role<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/mutation_results.json#M2_TRUST_CLAIMED_UID</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Observer UID 1002 claiming 1003 denied with EPERM/EBADF.</td></tr><tr><td><code>C07</code></td><td>Stage C rejects malformed payloads and unsupported DCMDs<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_auth.c</code><br><code>evidence/verification_results.json#stage_c_malformed_bad_rpm</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Tested 5 malformed/unsupported variants (EINVAL=22, ENOTTY=25).</td></tr><tr><td><code>C08</code></td><td>Stage C fails closed when policy is missing or non-matching<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/verification_results.json#stage_c_missing_policy_fail_closed</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Exits 3 and detaches /dev/trustlab when perms_set == false.</td></tr><tr><td><code>C09</code></td><td>Authorized Operator (1003) &amp; Observer (1002) operations succeed<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/verification_results.json#stage_c_operator_rw_control_ok</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Verified on mock state (1200 -&gt; 2450 -&gt; 1200 RPM).</td></tr><tr><td><code>C10</code></td><td>Denied &amp; malformed requests preserve mock device state<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_state.c</code><br><code>evidence/verification_results.json#stage_c_state_preserved_after_denials_and_malformed</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Verified rpm=2450, denied=6, last_uid=1003 unchanged.</td></tr><tr><td><code>C11</code></td><td>Security mutation testing detects 5/5 regressions<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>tests/run_security_mutations.py</code><br><code>evidence/mutation_report.md</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Covers 5 targeted mutations; does not prove absence of all bugs.</td></tr><tr><td><code>C12</code></td><td>Reusable template adapts natively to Industrial PLC (/dev/plc_mock)<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>adaptations/industrial_plc/plc_resmgr.c</code><br><code>evidence/adaptation_industrial_verification.txt</code></td><td><code>./adaptations/industrial_plc/verify_industrial_plc.sh</code></td><td>Mock PLC adaptation only; not IEC 61508 certified.</td></tr><tr><td><code>C13</code></td><td>Native ClockCycles() overhead measured (CONTROL +10.99%, TELEMETRY stderr sync cost 5.745-&gt;1460.888 us)<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>benchmarks/trustlab_bench.c</code><br><code>evidence/security_overhead_report.md</code></td><td><code>python3 benchmarks/run_benchmark.py</code></td><td>QEMU/KVM timing; observed max is not a proven WCET.</td></tr><tr><td><code>C14</code></td><td>Clean cold-run reproduces from GitHub clone in 35s<br><span class='badge badge-ok' style='margin-top:4px;'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>Makefile</code><br><code>FINAL_EXECUTION_REPORT.md</code></td><td><code>git clone ... &amp;&amp; make clean all &amp;&amp; python3 tests/run_verification_suite.py</code></td><td>Requires QNX SDP 8.0 and isolated QEMU target.</td></tr><tr><td><code>C15</code></td><td>Learner validation protocol prepared (human session pending)<br><span class='badge badge-warn' style='margin-top:4px;'>PENDING_HUMAN_VALIDATION</span></td><td><code>validation/LEARNER_PROTOCOL.md</code><br><code>validation/LEARNER_FINDINGS.md</code></td><td><code>See validation/LEARNER_CHECKLIST.md</code></td><td>Author-side clean walkthrough completed; external human participant pending.</td></tr></tbody>
         </table>
       </div>
-    </main>
-  </div>
+    </section>
+
+    <!-- Explicit Validation Limitations -->
+    <section class="limitations-box" aria-label="Validation limitations">
+      <h2>Validation Scope &amp; Known Limitations</h2>
+      <ul>
+        <li><strong>Native QNX 8.0.0 execution under QEMU/KVM:</strong> All functional, mutation, adaptation, and timing experiments were executed on a genuine QNX 8.0.0 <code>x86_64</code> virtual target (<code>127.0.0.1:2223</code>).</li>
+        <li><strong>Physical hardware timing not verified:</strong> Reported <code>ClockCycles()</code> P50/P95/max latencies reflect QEMU/KVM virtualization and do not constitute physical hardware WCET guarantees or safety certification.</li>
+        <li><strong>Independent human learner validation pending:</strong> Validation protocol, checklist, and knowledge assessment are author-verified; an external human learner study has not yet been conducted.</li>
+        <li><strong>Upstream pull request awaiting review:</strong> Official contribution <a href="https://github.com/qnx/codelabs/pull/152" target="_blank" rel="noopener noreferrer">qnx/codelabs#152</a> is currently open and awaiting maintainer review.</li>
+      </ul>
+    </section>
+  </main>
 </body>
 </html>

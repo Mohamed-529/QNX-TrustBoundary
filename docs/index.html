@@ -3,202 +3,180 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>The Invisible Trust Boundary: Build, Break, Migrate and Secure a QNX 8.0 Resource Manager</title>
-  <style>
-:root { --bg:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --accent:#0F766E; --accent-dark:#115E59; --code-bg:#0F172A; --code-ink:#F8FAFC; --ok:#15803D; --warn:#B45309; --bad:#B91C1C; }
-* { box-sizing:border-box; }
-@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; transition:none !important; } }
-body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
-a { color:#0369A1; }
-a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #0284C7; outline-offset:2px; }
-.skip-link { position:absolute; left:-9999px; top:0; background:#0F172A; color:#FFF; padding:8px 12px; z-index:100; }
-.skip-link:focus { left:8px; top:8px; }
-header.topbar { background:#0F172A; color:#F8FAFC; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-.brand { font-weight:700; font-size:15px; }
-.top-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-.top-actions a, .menu-btn { color:#F8FAFC; text-decoration:none; border:1px solid #334155; padding:6px 10px; border-radius:6px; font-size:13px; background:#1E293B; cursor:pointer; }
-.top-actions a[aria-current="page"] { background:#0F766E; border-color:#14B8A6; font-weight:700; }
-.menu-btn { display:none; }
-.discovery-strip { max-width:1220px; margin:16px auto 0; padding:0 20px; }
-.discovery-card { background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
-.path-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
-.path-box { border:1px solid var(--border); border-radius:8px; padding:12px; background:#F8FAFC; }
-.path-box h2 { margin:0 0 6px; font-size:14px; color:#0F172A; }
-.path-box p { margin:0 0 8px; font-size:12.5px; color:var(--muted); }
-.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,monospace; }
-.badge-verified { background:#DCFCE7; color:#14532D; border:1px solid #86EFAC; }
-.badge-model { background:#FEF3C7; color:#78350F; border:1px solid #FCD34D; }
-.badge-na { background:#E2E8F0; color:#334155; border:1px solid #CBD5E1; }
-.badge-bad { background:#FEE2E2; color:#7F1D1D; border:1px solid #FCA5A5; }
-.layout { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:300px 1fr; gap:20px; padding:16px 20px 24px; }
-nav.steps { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; height:fit-content; position:sticky; top:16px; }
-.step-btn { width:100%; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:10px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--ink); margin-bottom:4px; }
-.step-btn:hover { background:#F1F5F9; }
-.step-btn[aria-current="step"] { background:#CCFBF1; border-color:var(--accent); font-weight:700; color:#134E4A; }
-main.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:26px; min-width:0; }
-.progress-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:13px; color:var(--muted); flex-wrap:wrap; }
-progress { width:100%; height:8px; accent-color:var(--accent); margin-bottom:18px; }
-.step-pane { display:none; }
-.step-pane.active { display:block; }
-.code-wrap { margin:14px 0; border-radius:8px; overflow:hidden; border:1px solid #1E293B; }
-.code-head { background:#1E293B; color:#E2E8F0; padding:6px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-family:ui-monospace,monospace; }
-.copy-btn { background:#334155; color:#F8FAFC; border:1px solid #475569; border-radius:4px; padding:3px 8px; cursor:pointer; font-size:12px; }
-pre { margin:0; padding:14px; background:var(--code-bg); color:var(--code-ink); overflow-x:auto; font-size:13px; line-height:1.45; }
-code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:#E2E8F0; color:#0F172A; padding:1px 4px; border-radius:4px; font-size:0.92em; }
-pre code { background:transparent; color:inherit; padding:0; }
-blockquote { margin:14px 0; padding:10px 14px; border-left:4px solid var(--accent); background:#F0FDFA; color:#134E4A; border-radius:0 6px 6px 0; }
-figure.diagram { margin:18px 0; padding:12px; border:1px solid var(--border); border-radius:8px; background:#FFFFFF; text-align:center; }
-figure.diagram img { max-width:100%; height:auto; }
-figure.diagram figcaption { margin-top:8px; font-size:12px; color:var(--muted); }
-.table-wrap { overflow-x:auto; margin:14px 0; }
-table { width:100%; border-collapse:collapse; font-size:13px; }
-th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
-th { background:#F1F5F9; }
-.pager { display:flex; justify-content:space-between; margin-top:26px; padding-top:16px; border-top:1px solid var(--border); }
-.pager button, .btn-primary { background:var(--accent); color:#FFFFFF; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; font-size:13px; }
-.pager button[disabled] { background:#94A3B8; cursor:not-allowed; }
-.pg-wrap { max-width:1120px; margin:20px auto; padding:0 16px 32px; }
-.controls-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
-.ctrl label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px; }
-.ctrl select { width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:#FFFFFF; color:#0F172A; font-size:13px; }
-.pipeline { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:16px 0; }
-.pipe-node { border:2px solid var(--border); border-radius:8px; padding:10px 8px; background:#F8FAFC; font-size:12px; text-align:center; }
-.pipe-node.pass { border-color:#15803D; background:#F0FDF4; color:#14532D; }
-.pipe-node.deny { border-color:#B91C1C; background:#FEF2F2; color:#7F1D1D; }
-.pipe-node.skip { border-style:dashed; color:#64748B; background:#F1F5F9; }
-.pipe-node strong { display:block; margin-bottom:4px; font-size:11.5px; }
-.challenge-row { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
-.ch-btn { border:1px solid var(--border); background:#F8FAFC; padding:7px 11px; border-radius:6px; cursor:pointer; font-size:12.5px; color:#0F172A; font-weight:600; }
-.ch-btn:hover { background:#E2E8F0; }
-@media (max-width:860px) {
-  .layout, .path-grid, .controls-grid, .pipeline { grid-template-columns:1fr; }
-  .layout { padding:12px; }
-  .discovery-strip { padding:0 12px; }
-  .menu-btn { display:inline-block; }
-  nav.steps { display:none; position:static; }
-  nav.steps.open { display:block; }
-}
-</style>
+  <title>The Invisible Trust Boundary — QNX 8.0 Security Codelab</title>
+  <link rel="stylesheet" href="assets/trustboundary.css">
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to tutorial content</a>
-  <header class="topbar">
-    <div class="brand">The Invisible Trust Boundary: Build, Break, Migrate and Secure a QNX 8.0 Resource Manager</div>
-    <div class="top-actions">
-      <button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="step-nav">Modules</button>
-      <a href="index.html" aria-current="page">Codelab (55m)</a>
-      <a href="playground.html" >Decision Playground</a>
-      <a href="judge-walkthrough.html" >5-Min Judge &amp; Claims</a>
-      <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+  <a class="skip-link" href="#codelab-workspace">Skip to codelab documentation</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <button type="button" class="mobile-menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="step-nav" aria-label="Toggle module navigation"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Modules</span></button>
+        <a class="brand-link" href="index.html">
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#172B4D"/><path d="M6.5 7.5H17.5V16.5H6.5V7.5Z" stroke="#F48120" stroke-width="1.6" stroke-dasharray="2.5 1.5"/><path d="M12 7.5V16.5" stroke="#635BDB" stroke-width="1.8"/><circle cx="9.25" cy="12" r="1.5" fill="#FFFFFF"/><circle cx="14.75" cy="12" r="1.5" fill="#16845B"/></svg>
+          <span class="brand-name">TrustBoundary</span>
+        </a>
+        <span class="version-pill">v1.1.0</span>
+      </div>
+      <nav class="primary-nav" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Codelab</a>
+        <a href="playground.html" >Playground</a>
+        <a href="judge-walkthrough.html" >Evidence</a>
+        <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub &#8599;</a>
+      </nav>
     </div>
   </header>
-  <section class="discovery-strip" aria-label="60-second discovery and entry paths">
-    <div class="discovery-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div><strong>60-Second Discovery:</strong> Opening a QNX device (<code>open()</code>) does not authorize custom <code>devctl()</code> commands. Migrate from <strong>Stage A (0666 legacy)</strong> &rarr; <strong>Stage B (<code>secpol_resmgr_attach</code> Layer 1)</strong> &rarr; <strong>Stage C (<code>ConnectClientInfoExt</code> + <code>ocb-&gt;ioflag</code> Layer 2)</strong>.</div>
-        <span class="badge badge-verified">34/34 Native QNX 8.0 · 5/5 Mutations · 6/6 Challenge</span>
+
+  <!-- Hero Section -->
+  <section class="hero-band" aria-label="Platform overview">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>NATIVE QNX 8.0 SECURITY LAB</div>
+        <h1 class="hero-title">The Invisible Trust Boundary</h1>
+        <p class="hero-tagline">Opening a device should not mean trusting every command.</p>
+        <p class="hero-desc">Learn how QNX 8.0 separates <strong>Layer 1 device access</strong> (<code>secpol_resmgr_attach()</code>) from <strong>Layer 2 per-command authorization</strong> (<code>ConnectClientInfoExt()</code> + <code>ocb-&gt;ioflag</code>) by migrating a real C11 resource manager from permissive legacy code to a fail-closed, least-privilege service.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#codelab-workspace">Start the Codelab</a>
+          <a class="btn btn-secondary" href="playground.html">Explore Interactive Playground</a>
+        </div>
       </div>
-      <div class="path-grid">
-        <div class="path-box">
-          <h2>Path A · 60-Second Discovery</h2>
-          <p>See why POSIX device permissions alone leave an <code>O_RDONLY &rarr; CONTROL</code> gap, and how two-layer QNX 8.0 defense closes it.</p>
-          <a href="playground.html">Launch Interactive Decision Lab &rarr;</a>
-        </div>
-        <div class="path-box">
-          <h2>Path B · 5-Min Judge Walkthrough</h2>
-          <p>No QNX SDK required. Inspect recorded native QNX 8.0 evidence, 5/5 security mutations, benchmark overhead, and 15 verified claims.</p>
-          <a href="judge-walkthrough.html">Open Evidence-First Walkthrough &rarr;</a>
-        </div>
-        <div class="path-box">
-          <h2>Path C · 55-Min Native Codelab</h2>
-          <p>Build, break, migrate, and harden <code>/dev/trustlab</code> step by step on QNX 8.0 below, plus complete the learner challenge.</p>
-          <a href="#main-content">Start Module 0 Below &darr;</a>
-        </div>
+      <div class="hero-visual">
+        <img src="assets/00-hero-architecture.svg" alt="QNX 8.0 Two-Layer Trust Boundary Architecture showing Guest, Observer, and Operator crossing Layer 1 Device Access Boundary and Layer 2 Command Authorization Boundary to /dev/trustlab">
       </div>
     </div>
   </section>
-  <div class="layout">
-    <nav class="steps" id="step-nav" aria-label="Codelab modules">
-      <button type="button" class="step-btn" data-step="0" aria-current="step"><span>Module 0: Discover the Invisible Trust Boundary</span><span aria-label="duration">4:00</span></button><button type="button" class="step-btn" data-step="1" aria-current="false"><span>Module 1: Build the Legacy Resource Manager (Stage A)</span><span aria-label="duration">7:00</span></button><button type="button" class="step-btn" data-step="2" aria-current="false"><span>Module 2: Break the Trust Assumption</span><span aria-label="duration">6:00</span></button><button type="button" class="step-btn" data-step="3" aria-current="false"><span>Module 3: Migrate to QNX Security Policy (Stage B — Layer 1)</span><span aria-label="duration">8:00</span></button><button type="button" class="step-btn" data-step="4" aria-current="false"><span>Module 4: Secure Commands with Trusted Client Identity (Stage C — Layer 2)</span><span aria-label="duration">10:00</span></button><button type="button" class="step-btn" data-step="5" aria-current="false"><span>Module 5: Verify the Complete Security Matrix</span><span aria-label="duration">7:00</span></button><button type="button" class="step-btn" data-step="6" aria-current="false"><span>Module 6: Independent Learner Challenge</span><span aria-label="duration">6:00</span></button><button type="button" class="step-btn" data-step="7" aria-current="false"><span>Module 7: Reuse, Troubleshoot, and Clean Up</span><span aria-label="duration">7:00</span></button>
-    </nav>
-    <main class="card" id="main-content" tabindex="-1">
-      <div class="progress-row">
-        <span id="step-counter">Module 1 of 8</span>
-        <span>Tags: intermediate · Platforms: QEMU, Windows (WSL)</span>
+
+  <!-- Three Learning Paths + Recorded Engineering Evidence Strip -->
+  <section class="paths-band" aria-label="Learning paths and recorded QNX execution evidence">
+    <div class="paths-inner">
+      <div class="paths-grid">
+        <a class="path-entry" href="playground.html">
+          <div>
+            <div class="path-kicker">01 &middot; 60-SECOND DISCOVERY</div>
+            <h2>Inspect the Boundary Gap</h2>
+            <p>See why POSIX device permissions alone leave an <code>O_RDONLY &rarr; CONTROL</code> gap and test real security decisions in the browser.</p>
+          </div>
+          <span class="path-cta">Open Decision Lab &rarr;</span>
+        </a>
+        <a class="path-entry" href="judge-walkthrough.html">
+          <div>
+            <div class="path-kicker">02 &middot; 5-MINUTE JUDGE WALKTHROUGH</div>
+            <h2>Audit Recorded QNX Evidence</h2>
+            <p>No SDK required. Review the 3-stage transformation, 5/5 mutation proofs, native overhead benchmarks, and 15 verified claims.</p>
+          </div>
+          <span class="path-cta">Open Evidence Registry &rarr;</span>
+        </a>
+        <a class="path-entry" href="#codelab-workspace">
+          <div>
+            <div class="path-kicker">03 &middot; 55-MINUTE NATIVE CODELAB</div>
+            <h2>Build, Break, Migrate &amp; Secure</h2>
+            <p>Follow all eight canonical modules on QNX SDP 8.0 to compile, exploit, harden, and verify <code>/dev/trustlab</code> end to end.</p>
+          </div>
+          <span class="path-cta">Jump to Module 0 &darr;</span>
+        </a>
       </div>
-      <progress id="step-progress" value="1" max="8"></progress>
-      <section class="step-pane active" data-pane="0" aria-label="Module 0: Discover the Invisible Trust Boundary"><h1>Module 0: Discover the Invisible Trust Boundary</h1><p style="color:#475569;font-size:13px;">Estimated duration: <strong>4:00</strong></p><p><strong>Learning Objective:</strong> Understand why POSIX <code>open()</code> permissions alone do not protect custom <code>devctl()</code> commands inside a QNX 8.0 resource manager, and verify the isolated mock lab environment.</p>
+
+      <div class="evidence-strip">
+        <div class="evidence-metrics">
+          <div class="ev-stat"><strong>34/34</strong><span>native core tests</span></div>
+          <div class="ev-stat"><strong>5/5</strong><span>security mutations detected</span></div>
+          <div class="ev-stat"><strong>5,400</strong><span>native timing samples</span></div>
+          <div class="ev-stat"><strong>4</strong><span>industry adaptation blueprints</span></div>
+        </div>
+        <div class="ev-provenance">Recorded native QNX 8.0.0 (x86_64 QEMU/KVM) execution results</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stripe-Style Three-Column Documentation Workspace -->
+  <div class="docs-shell" id="codelab-workspace">
+    <aside class="docs-left" id="step-nav" aria-label="Codelab modules">
+      <div class="sidebar-label">Codelab Modules</div>
+      <div class="sidebar-progress">
+        <div class="sidebar-progress-meta">
+          <span id="step-counter">Module 1 of 8</span>
+          <span>55 min total</span>
+        </div>
+        <progress id="step-progress" value="1" max="8"></progress>
+      </div>
+      <nav aria-label="Module list">
+        <button type="button" class="step-btn" data-step="0" aria-current="step"><span>Module 0: Discover</span><span class="step-dur" aria-label="duration">4:00</span></button><button type="button" class="step-btn" data-step="1" aria-current="false"><span>Module 1: Build</span><span class="step-dur" aria-label="duration">7:00</span></button><button type="button" class="step-btn" data-step="2" aria-current="false"><span>Module 2: Break</span><span class="step-dur" aria-label="duration">6:00</span></button><button type="button" class="step-btn" data-step="3" aria-current="false"><span>Module 3: Migrate</span><span class="step-dur" aria-label="duration">8:00</span></button><button type="button" class="step-btn" data-step="4" aria-current="false"><span>Module 4: Secure</span><span class="step-dur" aria-label="duration">10:00</span></button><button type="button" class="step-btn" data-step="5" aria-current="false"><span>Module 5: Verify</span><span class="step-dur" aria-label="duration">7:00</span></button><button type="button" class="step-btn" data-step="6" aria-current="false"><span>Module 6: Challenge</span><span class="step-dur" aria-label="duration">6:00</span></button><button type="button" class="step-btn" data-step="7" aria-current="false"><span>Module 7: Reuse</span><span class="step-dur" aria-label="duration">7:00</span></button>
+      </nav>
+    </aside>
+
+    <main class="docs-center" id="main-content" tabindex="-1">
+      <section class="step-pane active" data-pane="0" aria-label="Module 0: Discover the Invisible Trust Boundary"><div class="module-kicker">MODULE 0 OF 7 &middot; 4:00</div><h1>Module 0: Discover the Invisible Trust Boundary</h1><p><strong>Learning Objective:</strong> Understand why POSIX <code>open()</code> permissions alone do not protect custom <code>devctl()</code> commands inside a QNX 8.0 resource manager, and verify the isolated mock lab environment.</p>
 <blockquote><p><strong>Opening a device should not mean trusting every command.</strong></p></blockquote>
 <p>In QNX OS, resource managers expose devices such as <code>/dev/trustlab</code> through the pathname space. A client calls <code>open()</code>, receives a file descriptor bound to an Open Control Block (OCB), and then sends custom <code>devctl()</code> messages directly to the resource manager&#x27;s <code>io_devctl()</code> handler.</p>
 <p><figure class="diagram"><img src="assets/01-ipc-resmgr-flow.svg" alt="QNX Resource Manager IPC Flow" loading="lazy"><figcaption>QNX Resource Manager IPC Flow</figcaption></figure></p>
-<h3>Why This Step Matters</h3>
+<h3 id="m0-why-this-step-matters">Why This Step Matters</h3>
 <p>Many embedded services assume that if <code>open()</code> succeeds, the caller is trusted for every control command—or worse, rely on a client-supplied <code>role</code> or <code>uid</code> field inside the message struct. Throughout this codelab, you will <strong>build</strong>, <strong>break</strong>, <strong>migrate</strong>, and <strong>harden</strong> a mock resource manager (<code>/dev/trustlab</code>) across three teaching stages on a genuine QNX 8.0 x86_64 target.</p>
 <blockquote><p>All experiments run exclusively against an isolated mock device (<code>/dev/trustlab</code>) inside a disposable QNX 8.0 QEMU/KVM VM. Never test against physical actuators or production targets.</p></blockquote>
-<h3>Verify Your Isolated Lab Environment</h3>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>git clone https://github.com/Mohamed-529/QNX-TrustBoundary.git
+<h3 id="m0-verify-your-isolated-lab-environment">Verify Your Isolated Lab Environment</h3>
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>git clone https://github.com/Mohamed-529/QNX-TrustBoundary.git
 cd QNX-TrustBoundary
 ./scripts/health_check.sh</code></pre></div>
 <p><strong>Expected &amp; Verified Output (Recorded QNX 8.0 Target):</strong></p>
-<div class="code-wrap"><div class="code-head"><span class="lang">text</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>QEMU_PID=657 (running)
+<div class="code-wrap is-terminal"><div class="code-head"><span class="lang-group"><span class="lang-tag">text</span><span class="term-pill">Recorded Output</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>QEMU_PID=657 (running)
 UNAME=QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 SECPOL_FILE=ls: /proc/boot/secpol.bin: No such file or directory
 USERS=root:0:0 sshd:15:15 qnxuser:1000:1000 user1:1001:1001 user2:1002:1002 user3:1003:1003</code></pre></div>
 <p><strong>Checkpoint:</strong> <code>uname -a</code> reports <code>QNX noname 8.0.0 ... x86_64</code>, and non-root accounts <code>user1</code> (<code>1001</code>, Guest), <code>user2</code> (<code>1002</code>, Observer), and <code>user3</code> (<code>1003</code>, Operator) exist.</p>
 <p><strong>Common Failure &amp; Recovery:</strong> If <code>health_check.sh</code> reports QEMU is not running, start the isolated target with <code>./scripts/start_target.sh</code>.</p>
 <p><strong>Next:</strong> Build Stage A (the intentionally vulnerable legacy resource manager).</p>
-<hr></section><section class="step-pane" data-pane="1" aria-label="Module 1: Build the Legacy Resource Manager (Stage A)"><h1>Module 1: Build the Legacy Resource Manager (Stage A)</h1><p style="color:#475569;font-size:13px;">Estimated duration: <strong>7:00</strong></p><p><strong>Learning Objective:</strong> Compile and deploy <code>trustlab_stage_a</code> (<code>src/stage_a_legacy.c</code>), which uses traditional <code>resmgr_attach()</code> and exposes <code>/dev/trustlab</code> with <code>0666</code> permissions.</p>
+<hr></section><section class="step-pane" data-pane="1" aria-label="Module 1: Build the Legacy Resource Manager (Stage A)"><div class="module-kicker">MODULE 1 OF 7 &middot; 7:00</div><h1>Module 1: Build the Legacy Resource Manager (Stage A)</h1><p><strong>Learning Objective:</strong> Compile and deploy <code>trustlab_stage_a</code> (<code>src/stage_a_legacy.c</code>), which uses traditional <code>resmgr_attach()</code> and exposes <code>/dev/trustlab</code> with <code>0666</code> permissions.</p>
 <p><figure class="diagram"><img src="assets/02-stage-a-legacy-boundary.svg" alt="Stage A Legacy Broken Trust Boundary" loading="lazy"><figcaption>Stage A Legacy Broken Trust Boundary</figcaption></figure></p>
-<h3>Relevant Source Code (<code>src/stage_a_legacy.c</code>)</h3>
+<h3 id="m1-relevant-source-code-src-stage-a-legacy-c">Relevant Source Code (<code>src/stage_a_legacy.c</code>)</h3>
 <p>Stage A initializes permissive <code>0666</code> mode, attaches via <code>resmgr_attach()</code>, and processes <code>DCMD_TRUSTLAB_CONTROL</code> without checking caller identity or <code>ocb-&gt;ioflag</code>:</p>
-<div class="code-wrap"><div class="code-head"><span class="lang">c</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>iofunc_attr_init(&amp;attr, S_IFCHR | 0666, NULL, NULL);
-int id = resmgr_attach(dpp, &amp;rattr, dev_path, _FTYPE_ANY, 0,
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">c</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>iofunc_attr_init(&amp;attr, S_IFCHR | 0666, <span class="tok-kw">NULL</span>, <span class="tok-kw">NULL</span>);
+<span class="tok-kw">int</span> id = resmgr_attach(dpp, &amp;rattr, dev_path, _FTYPE_ANY, 0,
                        &amp;connect_funcs, &amp;io_funcs, &amp;attr);</code></pre></div>
 <p>Inside <code>io_devctl_legacy()</code>, the handler trusts the client payload directly:</p>
-<div class="code-wrap"><div class="code-head"><span class="lang">c</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>/* VULNERABLE: no ConnectClientInfoExt(), no ioflag check, trusts claimed_uid */
-trustlab_state_apply_control(req.target_rpm, req.claimed_uid, NULL);</code></pre></div>
-<h3>Build, Deploy, and Start Stage A</h3>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>source /opt/qnx/qnx800/qnxsdp-env.sh
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">c</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code><span class="tok-com">/* VULNERABLE: no ConnectClientInfoExt(), no ioflag check, trusts claimed_uid */</span>
+trustlab_state_apply_control(req.target_rpm, req.claimed_uid, <span class="tok-kw">NULL</span>);</code></pre></div>
+<h3 id="m1-build-deploy-and-start-stage-a">Build, Deploy, and Start Stage A</h3>
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>source /opt/qnx/qnx800/qnxsdp-env.sh
 make clean deploy</code></pre></div>
 <p>Start Stage A on the isolated QNX 8.0 target and inspect <code>/dev/trustlab</code>:</p>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>source ./scripts/env.sh
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>source ./scripts/env.sh
 tb_ssh &quot;slay -f trustlab_stage_a trustlab_stage_b trustlab_stage_c 2&gt;/dev/null || true; rm -f /proc/boot/secpol.bin&quot;
 tb_ssh &quot;/data/trustboundary/trustlab_stage_a &gt;/data/trustboundary/stage_a.log 2&gt;&amp;1 &amp; sleep 1; cat /data/trustboundary/stage_a.log; ls -ln /dev/trustlab&quot;</code></pre></div>
 <p><strong>Expected &amp; Verified Output (Recorded):</strong></p>
-<div class="code-wrap"><div class="code-head"><span class="lang">text</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>STAGE_A_READY path=/dev/trustlab perms_set=n/a
+<div class="code-wrap is-terminal"><div class="code-head"><span class="lang-group"><span class="lang-tag">text</span><span class="term-pill">Recorded Output</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>STAGE_A_READY path=/dev/trustlab perms_set=n/a
 crw-rw-rw-  1 0 0 0,   1 2026-12-14 07:02 /dev/trustlab</code></pre></div>
 <p><strong>Checkpoint:</strong> <code>/dev/trustlab</code> is attached with <code>0:0</code> ownership and <code>crw-rw-rw-</code> (<code>0666</code>) permissions.</p>
 <p><strong>Common Failure &amp; Recovery:</strong> If <code>qcc</code> is not found, verify <code>source /opt/qnx/qnx800/qnxsdp-env.sh</code> was run in the current shell.</p>
 <p><strong>Next:</strong> Break the trust assumption as Guest (<code>1001</code>) and Observer (<code>1002</code>).</p>
-<hr></section><section class="step-pane" data-pane="2" aria-label="Module 2: Break the Trust Assumption"><h1>Module 2: Break the Trust Assumption</h1><p style="color:#475569;font-size:13px;">Estimated duration: <strong>6:00</strong></p><p><strong>Learning Objective:</strong> Demonstrate that in Stage A, unprivileged clients can open <code>/dev/trustlab</code> read-only and still execute privileged control and reset commands while spoofing <code>claimed_uid=1003</code>.</p>
-<h3>Why This Step Matters</h3>
+<hr></section><section class="step-pane" data-pane="2" aria-label="Module 2: Break the Trust Assumption"><div class="module-kicker">MODULE 2 OF 7 &middot; 6:00</div><h1>Module 2: Break the Trust Assumption</h1><p><strong>Learning Objective:</strong> Demonstrate that in Stage A, unprivileged clients can open <code>/dev/trustlab</code> read-only and still execute privileged control and reset commands while spoofing <code>claimed_uid=1003</code>.</p>
+<h3 id="m2-why-this-step-matters">Why This Step Matters</h3>
 <p>Visualizing the failure makes the risk concrete: functional telemetry works, yet an unprivileged Guest (<code>1001</code>) or Observer (<code>1002</code>) can alter the mock setpoint (<code>rpm=3100</code>) and forge the audit identity (<code>last_uid=1003</code>).</p>
-<h3>Execute the Exploit Against Stage A</h3>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>tb_ssh &quot;on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 control 3100&quot;
+<h3 id="m2-execute-the-exploit-against-stage-a">Execute the Exploit Against Stage A</h3>
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>tb_ssh &quot;on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 control 3100&quot;
 tb_ssh &quot;on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 reset&quot;</code></pre></div>
 <p><strong>Expected &amp; Verified Output (Recorded):</strong></p>
-<div class="code-wrap"><div class="code-head"><span class="lang">json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>{&quot;outcome&quot;:&quot;OK&quot;,&quot;cmd&quot;:&quot;control&quot;,&quot;mode&quot;:&quot;ro&quot;,&quot;ruid&quot;:1001,&quot;euid&quot;:1001,&quot;rc&quot;:0,&quot;detail&quot;:&quot;rpm=3100 claimed_uid=1003&quot;}
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">json</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>{&quot;outcome&quot;:&quot;OK&quot;,&quot;cmd&quot;:&quot;control&quot;,&quot;mode&quot;:&quot;ro&quot;,&quot;ruid&quot;:1001,&quot;euid&quot;:1001,&quot;rc&quot;:0,&quot;detail&quot;:&quot;rpm=3100 claimed_uid=1003&quot;}
 {&quot;outcome&quot;:&quot;OK&quot;,&quot;cmd&quot;:&quot;reset&quot;,&quot;mode&quot;:&quot;ro&quot;,&quot;ruid&quot;:1002,&quot;euid&quot;:1002,&quot;rc&quot;:0,&quot;detail&quot;:&quot;reset_ok claimed_uid=1003&quot;}</code></pre></div>
 <p><strong>Checkpoint:</strong> Both <code>Guest (1001)</code> and <code>Observer (1002)</code> succeeded over <code>O_RDONLY</code> (<code>mode=ro</code>)!</p>
 <p><strong>Common Failure &amp; Recovery:</strong> If <code>on -u</code> fails with <code>No such file</code>, ensure <code>deploy</code> copied <code>trustlab_client</code> to <code>/data/trustboundary/trustlab_client</code>.</p>
 <p><strong>Next:</strong> Migrate device attachment to QNX 8.0 security policy (<code>secpol_resmgr_attach()</code>).</p>
-<hr></section><section class="step-pane" data-pane="3" aria-label="Module 3: Migrate to QNX Security Policy (Stage B — Layer 1)"><h1>Module 3: Migrate to QNX Security Policy (Stage B — Layer 1)</h1><p style="color:#475569;font-size:13px;">Estimated duration: <strong>8:00</strong></p><p><strong>Learning Objective:</strong> Replace <code>resmgr_attach()</code> with <code>secpol_resmgr_attach()</code>, compile a mount-point-only security policy (<code>policies/trustlab.secpol</code>), and discover why Layer 1 alone still leaves a command authorization gap.</p>
+<hr></section><section class="step-pane" data-pane="3" aria-label="Module 3: Migrate to QNX Security Policy (Stage B — Layer 1)"><div class="module-kicker">MODULE 3 OF 7 &middot; 8:00</div><h1>Module 3: Migrate to QNX Security Policy (Stage B — Layer 1)</h1><p><strong>Learning Objective:</strong> Replace <code>resmgr_attach()</code> with <code>secpol_resmgr_attach()</code>, compile a mount-point-only security policy (<code>policies/trustlab.secpol</code>), and discover why Layer 1 alone still leaves a command authorization gap.</p>
 <p><figure class="diagram"><img src="assets/03-stage-b-policy-only-gap.svg" alt="Stage B Policy-Only Migration and Remaining Gap" loading="lazy"><figcaption>Stage B Policy-Only Migration and Remaining Gap</figcaption></figure></p>
-<h3>Why This Step Matters</h3>
+<h3 id="m3-why-this-step-matters">Why This Step Matters</h3>
 <p>According to the official <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/secpol_resmgr_attach.html" target="_blank" rel="noopener noreferrer">QNX 8.0 <code>secpol_resmgr_attach()</code> documentation</a> and <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.qnxsdp.migration/topic/security.html" target="_blank" rel="noopener noreferrer">QNX 8.0 Security Migration Guide</a>, migrating from <code>resmgr_attach()</code> to <code>secpol_resmgr_attach()</code> allows the system policy at <code>/proc/boot/secpol.bin</code> to assign device ownership, mode bits, and ACLs atomically at attach time—avoiding external <code>waitfor</code>/<code>chmod</code>/<code>chown</code>/<code>setfacl</code> startup race conditions.</p>
 <blockquote><p>Because <code>mount_point</code> rules do not depend on caller security types, QNX 8.0 supports mount-point-only policy files compiled with <code>secpolcompile</code> without enabling a full system-wide MAC policy (<code>secpolpush</code>).</p></blockquote>
-<h3>Security Policy (<code>policies/trustlab.secpol</code>) &amp; Code Migration (<code>src/stage_b_policy.c</code>)</h3>
-<div class="code-wrap"><div class="code-head"><span class="lang">text</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>mount_point 1003:1003 { rw------- u:1002:r } /dev/trustlab;</code></pre></div>
+<h3 id="m3-security-policy-policies-trustlab-secpol-code-migration-src-stage-b-policy-c">Security Policy (<code>policies/trustlab.secpol</code>) &amp; Code Migration (<code>src/stage_b_policy.c</code>)</h3>
+<div class="code-wrap is-terminal"><div class="code-head"><span class="lang-group"><span class="lang-tag">text</span><span class="term-pill">Recorded Output</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>mount_point 1003:1003 { rw------- u:1002:r } /dev/trustlab;</code></pre></div>
 <p>In <code>src/stage_b_policy.c</code>, we enable <code>IOFUNC_PC_ACL</code> on <code>iofunc_mount_t</code> (required when the policy uses ACLs such as <code>u:1002:r</code>) and call <code>secpol_resmgr_attach()</code>:</p>
-<div class="code-wrap"><div class="code-head"><span class="lang">c</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>mount_cfg.conf = IOFUNC_PC_ACL;
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">c</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>mount_cfg.conf = IOFUNC_PC_ACL;
 attr.mount = &amp;mount_cfg;
-bool perms_set = false;
-int id = secpol_resmgr_attach(NULL, dpp, &amp;rattr, dev_path, _FTYPE_ANY, 0,
+<span class="tok-kw">bool</span> perms_set = <span class="tok-kw">false</span>;
+<span class="tok-kw">int</span> id = secpol_resmgr_attach(<span class="tok-kw">NULL</span>, dpp, &amp;rattr, dev_path, _FTYPE_ANY, 0,
                               &amp;connect_funcs, &amp;io_funcs, &amp;attr, &amp;perms_set);</code></pre></div>
-<h3>Activate Policy and Test Stage B</h3>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>tb_ssh &quot;ln -sPf /data/trustboundary/trustlab.bin /proc/boot/secpol.bin&quot;
+<h3 id="m3-activate-policy-and-test-stage-b">Activate Policy and Test Stage B</h3>
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>tb_ssh &quot;ln -sPf /data/trustboundary/trustlab.bin /proc/boot/secpol.bin&quot;
 tb_ssh &quot;slay -f trustlab_stage_a 2&gt;/dev/null || true; /data/trustboundary/trustlab_stage_b &gt;/data/trustboundary/stage_b.log 2&gt;&amp;1 &amp; sleep 1; cat /data/trustboundary/stage_b.log; ls -ln /dev/trustlab; getfacl /dev/trustlab&quot;</code></pre></div>
 <p><strong>Expected &amp; Verified Output (Recorded):</strong></p>
-<div class="code-wrap"><div class="code-head"><span class="lang">text</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>STAGE_B_READY path=/dev/trustlab perms_set=true
+<div class="code-wrap is-terminal"><div class="code-head"><span class="lang-group"><span class="lang-tag">text</span><span class="term-pill">Recorded Output</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>STAGE_B_READY path=/dev/trustlab perms_set=true
 crw-r-----+ 1 1003 1003 0,   1 2026-12-14 07:02 /dev/trustlab
 # file: /dev/trustlab
 # owner: user3
@@ -209,61 +187,61 @@ group::---
 mask::r--
 other::---</code></pre></div>
 <p>Now test Guest (<code>1001</code>) and Observer (<code>1002</code>):</p>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>tb_ssh &quot;on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro telemetry&quot;
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>tb_ssh &quot;on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro telemetry&quot;
 tb_ssh &quot;on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode rw control 2800&quot;
 tb_ssh &quot;on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 control 2800&quot;</code></pre></div>
 <p><strong>Expected &amp; Verified Output (Recorded):</strong></p>
-<div class="code-wrap"><div class="code-head"><span class="lang">json</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>{&quot;outcome&quot;:&quot;OPEN_DENIED&quot;,&quot;cmd&quot;:&quot;telemetry&quot;,&quot;mode&quot;:&quot;ro&quot;,&quot;ruid&quot;:1001,&quot;euid&quot;:1001,&quot;errno&quot;:13,&quot;error&quot;:&quot;Permission denied&quot;}
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">json</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>{&quot;outcome&quot;:&quot;OPEN_DENIED&quot;,&quot;cmd&quot;:&quot;telemetry&quot;,&quot;mode&quot;:&quot;ro&quot;,&quot;ruid&quot;:1001,&quot;euid&quot;:1001,&quot;errno&quot;:13,&quot;error&quot;:&quot;Permission denied&quot;}
 {&quot;outcome&quot;:&quot;OPEN_DENIED&quot;,&quot;cmd&quot;:&quot;control&quot;,&quot;mode&quot;:&quot;rw&quot;,&quot;ruid&quot;:1002,&quot;euid&quot;:1002,&quot;errno&quot;:13,&quot;error&quot;:&quot;Permission denied&quot;}
 {&quot;outcome&quot;:&quot;OK&quot;,&quot;cmd&quot;:&quot;control&quot;,&quot;mode&quot;:&quot;ro&quot;,&quot;ruid&quot;:1002,&quot;euid&quot;:1002,&quot;rc&quot;:0,&quot;detail&quot;:&quot;rpm=2800 claimed_uid=1003&quot;}</code></pre></div>
 <p><strong>Checkpoint:</strong> Layer 1 blocked Guest (<code>EACCES=13</code>) and Observer <code>O_RDWR</code> (<code>EACCES=13</code>), <strong>but Observer still executed <code>CONTROL 2800</code> over its <code>O_RDONLY</code> file descriptor!</strong></p>
 <p><strong>Common Failure &amp; Recovery:</strong> If <code>secpol_resmgr_attach()</code> fails with <code>ENOTSUP</code>, verify <code>mount_cfg.conf = IOFUNC_PC_ACL</code> is set on <code>attr.mount</code>.</p>
 <p><strong>Next:</strong> Close the Layer 2 gap with kernel-attested client identity and fail-closed startup.</p>
-<hr></section><section class="step-pane" data-pane="4" aria-label="Module 4: Secure Commands with Trusted Client Identity (Stage C — Layer 2)"><h1>Module 4: Secure Commands with Trusted Client Identity (Stage C — Layer 2)</h1><p style="color:#475569;font-size:13px;">Estimated duration: <strong>10:00</strong></p><p><strong>Learning Objective:</strong> Implement <code>src/stage_c_hardened.c</code> and <code>src/trustlab_auth.c</code> to enforce fail-closed policy verification, <code>ConnectClientInfoExt()</code> identity attestation, <code>ocb-&gt;ioflag</code> open-mode validation, and payload bounds checking.</p>
+<hr></section><section class="step-pane" data-pane="4" aria-label="Module 4: Secure Commands with Trusted Client Identity (Stage C — Layer 2)"><div class="module-kicker">MODULE 4 OF 7 &middot; 10:00</div><h1>Module 4: Secure Commands with Trusted Client Identity (Stage C — Layer 2)</h1><p><strong>Learning Objective:</strong> Implement <code>src/stage_c_hardened.c</code> and <code>src/trustlab_auth.c</code> to enforce fail-closed policy verification, <code>ConnectClientInfoExt()</code> identity attestation, <code>ocb-&gt;ioflag</code> open-mode validation, and payload bounds checking.</p>
 <p><figure class="diagram"><img src="assets/04-stage-c-two-layer-defense.svg" alt="Stage C Two-Layer Defense" loading="lazy"><figcaption>Stage C Two-Layer Defense</figcaption></figure></p>
-<h3>Authorization Flow</h3>
+<h3 id="m4-authorization-flow">Authorization Flow</h3>
 <p><figure class="diagram"><img src="assets/05-auth-decision-flowchart.svg" alt="Stage C io_devctl Authorization Decision Flow" loading="lazy"><figcaption>Stage C io_devctl Authorization Decision Flow</figcaption></figure></p>
-<h3>1. Fail Closed if Policy Is Missing or Non-Matching</h3>
+<h3 id="m4-1-fail-closed-if-policy-is-missing-or-non-matching">1. Fail Closed if Policy Is Missing or Non-Matching</h3>
 <p>In <code>src/stage_c_hardened.c</code>, default attributes use <code>0600</code> (not <code>0666</code>), and if <code>secpol_resmgr_attach()</code> returns <code>perms_set == false</code>, the server detaches and exits with code <code>3</code>:</p>
-<div class="code-wrap"><div class="code-head"><span class="lang">c</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>iofunc_attr_init(&amp;attr, S_IFCHR | 0600, NULL, NULL);
-int id = secpol_resmgr_attach(NULL, dpp, &amp;rattr, dev_path, _FTYPE_ANY, 0,
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">c</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>iofunc_attr_init(&amp;attr, S_IFCHR | 0600, <span class="tok-kw">NULL</span>, <span class="tok-kw">NULL</span>);
+<span class="tok-kw">int</span> id = secpol_resmgr_attach(<span class="tok-kw">NULL</span>, dpp, &amp;rattr, dev_path, _FTYPE_ANY, 0,
                               &amp;connect_funcs, &amp;io_funcs, &amp;attr, &amp;perms_set);
-if (require_policy &amp;&amp; !perms_set) {
+<span class="tok-kw">if</span> (require_policy &amp;&amp; !perms_set) {
     resmgr_detach(dpp, id, _RESMGR_DETACH_ALL);
-    return 3;
+    <span class="tok-kw">return</span> 3;
 }</code></pre></div>
-<h3>2. Obtain Kernel-Attested Credentials (<code>src/trustlab_auth.c</code>)</h3>
+<h3 id="m4-2-obtain-kernel-attested-credentials-src-trustlab-auth-c">2. Obtain Kernel-Attested Credentials (<code>src/trustlab_auth.c</code>)</h3>
 <p>Never trust <code>req.claimed_uid</code> or <code>req.claimed_role</code>. Query QNX directly using <code>ConnectClientInfoExt()</code> and unconditionally free the buffer with <code>ClientInfoExtFree()</code>:</p>
-<div class="code-wrap"><div class="code-head"><span class="lang">c</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>struct _client_info *cinfo = NULL;
-if (ConnectClientInfoExt(scoid, &amp;cinfo, _NTO_CLIENTINFO_GETGROUPS) != 0 || cinfo == NULL) {
-    return EACCES;
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">c</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code><span class="tok-kw">struct</span> _client_info *cinfo = <span class="tok-kw">NULL</span>;
+<span class="tok-kw">if</span> (ConnectClientInfoExt(scoid, &amp;cinfo, _NTO_CLIENTINFO_GETGROUPS) != 0 || cinfo == <span class="tok-kw">NULL</span>) {
+    <span class="tok-kw">return</span> EACCES;
 }
 out-&gt;pid = cinfo-&gt;pid;
 out-&gt;euid = cinfo-&gt;cred.euid;
 out-&gt;egid = cinfo-&gt;cred.egid;
 ClientInfoExtFree(&amp;cinfo);</code></pre></div>
-<h3>3. Enforce Deny-by-Default Command + Open-Mode Authorization</h3>
+<h3 id="m4-3-enforce-deny-by-default-command-open-mode-authorization">3. Enforce Deny-by-Default Command + Open-Mode Authorization</h3>
 <p><code>DCMD_TRUSTLAB_CONTROL</code> and <code>DCMD_TRUSTLAB_RESET</code> require <strong>both</strong> <code>(ioflag &amp; _IO_FLAG_WR) != 0</code> (<code>EBADF</code> otherwise) and <code>caller-&gt;euid == TRUSTLAB_UID_OPERATOR</code> (<code>EPERM</code> otherwise), followed by strict <code>srcmsglen</code>, <code>abi_version</code>, <code>flags</code>, and <code>0..6000</code> RPM validation (aligned with the <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/developer_checklist.html" target="_blank" rel="noopener noreferrer">QNX Security Developer Checklist</a>).</p>
 <p><strong>Checkpoint:</strong> Every <code>devctl()</code> path releases <code>cinfo</code> via <code>ClientInfoExtFree()</code> and fails closed on missing policy or unauthorized commands.</p>
 <p><strong>Common Failure &amp; Recovery:</strong> Forgetting <code>ClientInfoExtFree(&amp;cinfo)</code> leaks memory per request; calling it immediately after copying <code>cinfo-&gt;pid</code> and <code>cinfo-&gt;cred</code> avoids leaks on all error paths.</p>
 <p><strong>Next:</strong> Run the complete 34-case security matrix against Stage C.</p>
-<hr></section><section class="step-pane" data-pane="5" aria-label="Module 5: Verify the Complete Security Matrix"><h1>Module 5: Verify the Complete Security Matrix</h1><p style="color:#475569;font-size:13px;">Estimated duration: <strong>7:00</strong></p><p><strong>Learning Objective:</strong> Run the automated 34-test verification suite (<code>tests/run_verification_suite.py</code>) and inspect the before-and-after results across all three roles and negative test cases.</p>
+<hr></section><section class="step-pane" data-pane="5" aria-label="Module 5: Verify the Complete Security Matrix"><div class="module-kicker">MODULE 5 OF 7 &middot; 7:00</div><h1>Module 5: Verify the Complete Security Matrix</h1><p><strong>Learning Objective:</strong> Run the automated 34-test verification suite (<code>tests/run_verification_suite.py</code>) and inspect the before-and-after results across all three roles and negative test cases.</p>
 <p><figure class="diagram"><img src="assets/06-role-operation-matrix.svg" alt="Stage C Role-Operation Matrix" loading="lazy"><figcaption>Stage C Role-Operation Matrix</figcaption></figure></p>
-<h3>Run the Automated Native Verification Suite</h3>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>python3 tests/run_verification_suite.py</code></pre></div>
+<h3 id="m5-run-the-automated-native-verification-suite">Run the Automated Native Verification Suite</h3>
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>python3 tests/run_verification_suite.py</code></pre></div>
 <p><strong>Expected &amp; Verified Output (Recorded — <code>34/34 PASSED</code>):</strong></p>
 <ul><li><strong>Missing &amp; Non-Matching Policy:</strong> Stage C logged <code>[AUDIT] stage=C decision=FATAL ... reason=security_policy_missing_or_nonmatching</code> and <code>/dev/trustlab</code> did not exist.</li><li><strong>Guest (<code>1001</code>):</strong> <code>OPEN_DENIED</code> (<code>errno=13 Permission denied</code>) on both <code>ro</code> and <code>rw</code>.</li><li><strong>Observer (<code>1002</code>):</strong> <code>status</code> and <code>telemetry</code> (<code>O_RDONLY</code>) -&gt; <code>OK</code>; <code>CONTROL</code> / <code>RESET</code> with spoofed <code>--claim-role operator --claim-uid 1003</code> -&gt; <code>CMD_DENIED</code> (<code>rc=9 Bad file descriptor</code>); <code>O_RDWR</code> -&gt; <code>OPEN_DENIED</code>.</li><li><strong>Operator (<code>1003</code>):</strong> <code>CONTROL</code> over <code>O_RDONLY</code> -&gt; <code>CMD_DENIED</code> (<code>rc=9</code>); <code>CONTROL 2450</code> over <code>O_RDWR</code> -&gt; <code>OK</code>; all 5 malformed/unsupported requests (<code>truncated</code>, <code>bad_version</code>, <code>bad_rpm</code>, <code>bad_flags</code>, <code>unknown_cmd</code>) -&gt; <code>CMD_INVALID</code> (<code>EINVAL=22</code> / <code>ENOTTY=25</code>) with state preserved at <code>rpm=2450</code>.</li></ul>
 <p><strong>Checkpoint:</strong> <code>evidence/verification_report.md</code>, <code>evidence/verification_results.json</code>, <code>evidence/junit.xml</code>, and <code>evidence/MANIFEST.sha256</code> are generated with <code>34/34 PASSED</code>.</p>
 <p><strong>Common Failure &amp; Recovery:</strong> If a test hangs, check <code>./scripts/health_check.sh</code> and ensure port <code>2223</code> is responsive.</p>
 <p><strong>Next:</strong> Apply what you learned in the independent learner challenge.</p>
-<hr></section><section class="step-pane" data-pane="6" aria-label="Module 6: Independent Learner Challenge"><h1>Module 6: Independent Learner Challenge</h1><p style="color:#475569;font-size:13px;">Estimated duration: <strong>6:00</strong></p><p><strong>Learning Objective:</strong> Implement parameter-tiered authorization for a new command <strong><code>DCMD_TRUSTLAB_SELF_TEST</code></strong> (<code>challenge/CHALLENGE.md</code>).</p>
-<h3>Your Task</h3>
+<hr></section><section class="step-pane" data-pane="6" aria-label="Module 6: Independent Learner Challenge"><div class="module-kicker">MODULE 6 OF 7 &middot; 6:00</div><h1>Module 6: Independent Learner Challenge</h1><p><strong>Learning Objective:</strong> Implement parameter-tiered authorization for a new command <strong><code>DCMD_TRUSTLAB_SELF_TEST</code></strong> (<code>challenge/CHALLENGE.md</code>).</p>
+<h3 id="m6-your-task">Your Task</h3>
 <p>Add <code>DCMD_TRUSTLAB_SELF_TEST</code> (<code>trustlab_selftest_req_t { abi_version, profile, result_code }</code>) to Stage C:</p>
 <ol><li><code>profile == 1</code> (<code>QUICK</code> self-test): permitted for <code>Observer (1002)</code> and <code>Operator (1003)</code> on <code>O_RDONLY</code> (<code>_IO_FLAG_RD</code>).</li><li><code>profile == 2</code> (<code>DEEP</code> calibration): permitted <strong>only</strong> for <code>Operator (1003)</code> on <code>O_RDWR</code> (<code>_IO_FLAG_WR</code>); denied with <code>EBADF</code>/<code>EPERM</code> for <code>Observer (1002)</code> or <code>O_RDONLY</code>.</li><li>Any other <code>profile</code> (<code>0</code>, <code>99</code>): rejected with <code>EINVAL</code> without mutating state.</li></ol>
-<h3>Verify Your Implementation (or Run the Reference Solution)</h3>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>./challenge/solution/verify_challenge.sh</code></pre></div>
+<h3 id="m6-verify-your-implementation-or-run-the-reference-solution">Verify Your Implementation (or Run the Reference Solution)</h3>
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>./challenge/solution/verify_challenge.sh</code></pre></div>
 <p><strong>Recorded Reference Solution Output (<code>evidence/challenge_verification.txt</code>):</strong></p>
-<div class="code-wrap"><div class="code-head"><span class="lang">text</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>CHALLENGE_READY path=/dev/trustlab perms_set=true
+<div class="code-wrap is-terminal"><div class="code-head"><span class="lang-group"><span class="lang-tag">text</span><span class="term-pill">Recorded Output</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>CHALLENGE_READY path=/dev/trustlab perms_set=true
 SELF_TEST uid=1002 mode=ro profile=1 rc=0 (No error) result_code=1
 SELF_TEST uid=1002 mode=ro profile=2 rc=9 (Bad file descriptor) result_code=0
 SELF_TEST uid=1003 mode=ro profile=2 rc=9 (Bad file descriptor) result_code=0
@@ -271,24 +249,52 @@ SELF_TEST uid=1003 mode=rw profile=2 rc=0 (No error) result_code=2
 SELF_TEST uid=1003 mode=rw profile=99 rc=22 (Invalid argument) result_code=0</code></pre></div>
 <p><strong>Checkpoint:</strong> <code>QUICK</code> passes for Observer, <code>DEEP</code> is denied on <code>O_RDONLY</code> even for Operator, <code>DEEP</code> passes on <code>O_RDWR</code> for Operator, and invalid <code>profile=99</code> returns <code>EINVAL (22)</code>.</p>
 <p><strong>Next:</strong> Reuse the starter template and cleanly reset the disposable QNX target.</p>
-<hr></section><section class="step-pane" data-pane="7" aria-label="Module 7: Reuse, Troubleshoot, and Clean Up"><h1>Module 7: Reuse, Troubleshoot, and Clean Up</h1><p style="color:#475569;font-size:13px;">Estimated duration: <strong>7:00</strong></p><p><strong>Learning Objective:</strong> Adopt the reusable secure resource manager starter template (<code>template/secure_resmgr_template.c</code> and <code>template/device_policy.secpol</code>) in your own QNX 8.0 services and restore the disposable target.</p>
-<h3>Reusable Starter Template</h3>
+<hr></section><section class="step-pane" data-pane="7" aria-label="Module 7: Reuse, Troubleshoot, and Clean Up"><div class="module-kicker">MODULE 7 OF 7 &middot; 7:00</div><h1>Module 7: Reuse, Troubleshoot, and Clean Up</h1><p><strong>Learning Objective:</strong> Adopt the reusable secure resource manager starter template (<code>template/secure_resmgr_template.c</code> and <code>template/device_policy.secpol</code>) in your own QNX 8.0 services and restore the disposable target.</p>
+<h3 id="m7-reusable-starter-template">Reusable Starter Template</h3>
 <p><code>template/secure_resmgr_template.c</code> compiles cleanly under <code>-Wall -Wextra -Werror -Wpedantic</code> (<code>make all</code>) and packages the complete two-layer pattern (<code>0600</code> fallback, <code>IOFUNC_PC_ACL</code>, <code>secpol_resmgr_attach()</code> fail-closed check, <code>ConnectClientInfoExt()</code>/<code>ClientInfoExtFree()</code>, <code>ocb-&gt;ioflag</code>, and bounds validation).</p>
-<h3>Clean Up and Restore the Isolated Target</h3>
-<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>./scripts/cleanup_target.sh
+<h3 id="m7-clean-up-and-restore-the-isolated-target">Clean Up and Restore the Isolated Target</h3>
+<div class="code-wrap"><div class="code-head"><span class="lang-group"><span class="lang-tag">bash</span></span><button type="button" class="copy-btn" aria-label="Copy code block">Copy</button></div><pre><code>./scripts/cleanup_target.sh
 ./scripts/reset_target.sh</code></pre></div>
 <p><strong>Expected Result:</strong> <code>/dev/trustlab</code>, <code>/proc/boot/secpol.bin</code>, and <code>/data/trustboundary</code> are removed, and <code>reset_target.sh</code> recreates a clean disposable QCOW2 overlay from immutable <code>base-qnx8.raw</code>.</p>
-<h3>Troubleshooting Summary</h3>
+<h3 id="m7-troubleshooting-summary">Troubleshooting Summary</h3>
 <ul><li><strong><code>perms_set=false</code>:</strong> Confirm <code>/proc/boot/secpol.bin</code> exists and its <code>mount_point</code> path matches the <code>dev_path</code> passed to <code>secpol_resmgr_attach()</code>.</li><li><strong><code>secpol_resmgr_attach()</code> returns <code>-1</code> (<code>ENOTSUP</code>):</strong> Ensure <code>iofunc_mount_t.conf</code> includes <code>IOFUNC_PC_ACL</code> whenever the policy contains ACL entries.</li><li><strong>Unknown <code>dcmd</code> returns <code>ENOTTY (25)</code>:</strong> QNX <code>libc</code> <code>devctl()</code> translates server <code>ENOSYS</code> to <code>ENOTTY</code>; classify both as unsupported command errors in clients.</li></ul></section>
-      <div class="pager">
-        <button type="button" id="prev-btn" disabled>Previous</button>
-        <button type="button" id="next-btn">Next</button>
+      <div class="pager-bar">
+        <button type="button" class="pager-btn" id="prev-btn" disabled>&larr; Previous Module</button>
+        <button type="button" class="pager-btn next" id="next-btn">Next Module &rarr;</button>
       </div>
     </main>
+
+    <aside class="docs-right" aria-label="Module context and navigation">
+      <div class="rail-section">
+        <div class="rail-title">On This Page</div>
+        <ul class="toc-list" id="rail-toc"></ul>
+      </div>
+      <div class="rail-section">
+        <div class="rail-title">Estimated Duration</div>
+        <div id="rail-dur" style="font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--text-primary);"></div>
+      </div>
+      <div class="rail-section">
+        <div class="rail-title">Relevant QNX APIs</div>
+        <div class="api-chips" id="rail-apis"></div>
+      </div>
+      <div class="rail-section">
+        <div class="rail-title">Source References</div>
+        <ul class="source-list" id="rail-sources"></ul>
+      </div>
+      <div class="rail-section">
+        <div class="rail-title">Module Navigation</div>
+        <div class="rail-pager">
+          <button type="button" id="rail-prev" disabled>&larr; Prev</button>
+          <button type="button" id="rail-next">Next &rarr;</button>
+        </div>
+      </div>
+    </aside>
   </div>
+
   <script>
   (function() {
     const total = 8;
+    const RAIL = [{"duration":"4:00","headings":[["m0-why-this-step-matters","Why This Step Matters"],["m0-verify-your-isolated-lab-environment","Verify Your Isolated Lab Environment"]],"apis":["resmgr_attach()","io_devctl()","secpol_resmgr_attach()","ConnectClientInfoExt()"],"sources":[["include/trustlab_protocol.h","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/include/trustlab_protocol.h"]]},{"duration":"7:00","headings":[["m1-relevant-source-code-src-stage-a-legacy-c","Relevant Source Code (`src/stage_a_legacy.c`)"],["m1-build-deploy-and-start-stage-a","Build, Deploy, and Start Stage A"]],"apis":["resmgr_attach()","iofunc_attr_init()","dispatch_create()","message_attach()"],"sources":[["src/stage_a_legacy.c","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/src/stage_a_legacy.c"],["clients/trustlab_client.c","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/clients/trustlab_client.c"]]},{"duration":"6:00","headings":[["m2-why-this-step-matters","Why This Step Matters"],["m2-execute-the-exploit-against-stage-a","Execute the Exploit Against Stage A"]],"apis":["open(O_RDONLY)","devctl()","DCMD_TRUSTLAB_CONTROL"],"sources":[["src/stage_a_legacy.c","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/src/stage_a_legacy.c"],["evidence/verification_results.json","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/evidence/verification_results.json"]]},{"duration":"8:00","headings":[["m3-why-this-step-matters","Why This Step Matters"],["m3-security-policy-policies-trustlab-secpol-code-migration-src-stage-b-policy-c","Security Policy (`policies/trustlab.secpol`) & Code Migration (`src/stage_b_policy.c`)"],["m3-activate-policy-and-test-stage-b","Activate Policy and Test Stage B"]],"apis":["secpol_open()","secpol_resmgr_attach()","secpolcompile"],"sources":[["src/stage_b_policy.c","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/src/stage_b_policy.c"],["policies/trustlab.secpol","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/policies/trustlab.secpol"]]},{"duration":"10:00","headings":[["m4-authorization-flow","Authorization Flow"],["m4-1-fail-closed-if-policy-is-missing-or-non-matching","1. Fail Closed if Policy Is Missing or Non-Matching"],["m4-2-obtain-kernel-attested-credentials-src-trustlab-auth-c","2. Obtain Kernel-Attested Credentials (`src/trustlab_auth.c`)"],["m4-3-enforce-deny-by-default-command-open-mode-authorization","3. Enforce Deny-by-Default Command + Open-Mode Authorization"]],"apis":["ConnectClientInfoExt()","ClientInfoExtFree()","ocb->ioflag","_IO_FLAG_WR"],"sources":[["src/stage_c_hardened.c","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/src/stage_c_hardened.c"],["src/trustlab_auth.c","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/src/trustlab_auth.c"]]},{"duration":"7:00","headings":[["m5-run-the-automated-native-verification-suite","Run the Automated Native Verification Suite"]],"apis":["on -u 1001:1001","on -u 1002:1002","on -u 1003:1003","EACCES / EBADF / EINVAL"],"sources":[["tests/run_verification_suite.py","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/tests/run_verification_suite.py"],["tests/run_security_mutations.py","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/tests/run_security_mutations.py"]]},{"duration":"6:00","headings":[["m6-your-task","Your Task"],["m6-verify-your-implementation-or-run-the-reference-solution","Verify Your Implementation (or Run the Reference Solution)"]],"apis":["DCMD_TRUSTLAB_RESET","ConnectClientInfoExt()","_IO_FLAG_WR"],"sources":[["challenge/solution/","https://github.com/Mohamed-529/QNX-TrustBoundary/tree/main/challenge/solution"],["tests/run_challenge_tests.py","https://github.com/Mohamed-529/QNX-TrustBoundary/blob/main/tests/run_challenge_tests.py"]]},{"duration":"7:00","headings":[["m7-reusable-starter-template","Reusable Starter Template"],["m7-clean-up-and-restore-the-isolated-target","Clean Up and Restore the Isolated Target"],["m7-troubleshooting-summary","Troubleshooting Summary"]],"apis":["secpol_resmgr_attach()","ConnectClientInfoExt()","ClockCycles()"],"sources":[["template/","https://github.com/Mohamed-529/QNX-TrustBoundary/tree/main/template"],["adaptations/industrial_plc/","https://github.com/Mohamed-529/QNX-TrustBoundary/tree/main/adaptations/industrial_plc"]]}];
     let cur = 0;
     const btns = Array.from(document.querySelectorAll('.step-btn'));
     const panes = Array.from(document.querySelectorAll('.step-pane'));
@@ -296,39 +302,82 @@ SELF_TEST uid=1003 mode=rw profile=99 rc=22 (Invalid argument) result_code=0</co
     const counter = document.getElementById('step-counter');
     const prev = document.getElementById('prev-btn');
     const next = document.getElementById('next-btn');
+    const railPrev = document.getElementById('rail-prev');
+    const railNext = document.getElementById('rail-next');
+    const railToc = document.getElementById('rail-toc');
+    const railDur = document.getElementById('rail-dur');
+    const railApis = document.getElementById('rail-apis');
+    const railSources = document.getElementById('rail-sources');
     const nav = document.getElementById('step-nav');
     const toggle = document.getElementById('menu-toggle');
-    function show(n) {
+
+    function updateRail(n) {
+      const d = RAIL[n] || { duration: '5:00', headings: [], apis: [], sources: [] };
+      railDur.textContent = d.duration;
+      railToc.innerHTML = d.headings.length
+        ? d.headings.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join('')
+        : '<li><span style="padding-left:12px;color:var(--text-secondary);">Overview</span></li>';
+      railApis.innerHTML = d.apis.map(a => `<span class="api-chip">${a}</span>`).join('');
+      railSources.innerHTML = '';
+      d.sources.forEach(([lbl, url]) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.setAttribute('href', url);
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = lbl;
+        li.appendChild(a);
+        railSources.appendChild(li);
+      });
+    }
+
+    function show(n, scrollTop) {
       cur = Math.max(0, Math.min(total - 1, n));
       btns.forEach((b, i) => b.setAttribute('aria-current', i === cur ? 'step' : 'false'));
       panes.forEach((p, i) => p.classList.toggle('active', i === cur));
       prog.value = cur + 1;
       counter.textContent = `Module ${cur + 1} of ${total}`;
-      prev.disabled = cur === 0;
-      next.disabled = cur === total - 1;
-      location.hash = `#${cur}`;
+      prev.disabled = railPrev.disabled = (cur === 0);
+      next.disabled = railNext.disabled = (cur === total - 1);
+      updateRail(cur);
+      history.replaceState(null, '', `#${cur}`);
+      if (scrollTop) {
+        document.getElementById('codelab-workspace').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
-    btns.forEach((b, i) => b.addEventListener('click', () => { show(i); nav.classList.remove('open'); }));
-    prev.addEventListener('click', () => show(cur - 1));
-    next.addEventListener('click', () => show(cur + 1));
-    toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
+
+    btns.forEach((b, i) => b.addEventListener('click', () => {
+      show(i, true);
+      nav.classList.remove('open');
+      if (toggle) toggle.setAttribute('aria-expanded', 'false');
+    }));
+    [prev, railPrev].forEach(el => el.addEventListener('click', () => show(cur - 1, true)));
+    [next, railNext].forEach(el => el.addEventListener('click', () => show(cur + 1, true)));
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        const open = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
     document.addEventListener('keydown', (e) => {
       if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
-      if (e.key === 'ArrowRight' && cur < total - 1) show(cur + 1);
-      if (e.key === 'ArrowLeft' && cur > 0) show(cur - 1);
+      if (e.key === 'ArrowRight' && cur < total - 1) show(cur + 1, false);
+      if (e.key === 'ArrowLeft' && cur > 0) show(cur - 1, false);
     });
     document.querySelectorAll('.copy-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const code = btn.closest('.code-wrap').querySelector('code').textContent;
-        try { await navigator.clipboard.writeText(code); btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1500); }
-        catch { btn.textContent = 'Select'; }
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = 'Copied';
+          setTimeout(() => btn.textContent = 'Copy', 1500);
+        } catch {
+          btn.textContent = 'Select';
+        }
       });
     });
     const initHash = parseInt((location.hash || '#0').slice(1), 10);
-    if (!Number.isNaN(initHash)) show(initHash);
+    show(!Number.isNaN(initHash) ? initHash : 0, false);
   })();
   </script>
 </body>
