@@ -1,0 +1,3 @@
+# Reusable Mount-Point-Only Security Policy Template for QNX 8.0
+# Replace UID/GID and device path for your service.
+mount_point 1003:1003 { rw------- u:1002:r } /dev/my_secure_device;

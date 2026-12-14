@@ -1,0 +1,79 @@
+=== 1. COMPILE POLICY & NATIVE BINARIES ===
+-rwxrwxrwx 1 root root 208 Dec 14 06:33 /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/trust_probe.bin
+=== 2. DEPLOY TO ISOLATED TARGET (127.0.0.1:2223) ===
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/tb_resmgr_probe -> /data/trustboundary/tb_resmgr_probe
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/tb_client_probe -> /data/trustboundary/tb_client_probe
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/trust_probe.bin -> /data/trustboundary/trust_probe.bin
+=== 3. STAGE 1: LEGACY RESMGR (NO SECPOL, NO CLIENT CHECK) ===
+PROBE_READY mode=legacy main_perms_set=n/a
+crw-rw-rw-  1 0 0 0,   1 2026-12-14 06:35 /dev/tb_probe
+--- Guest (1001) ---
+CLIENT_ID ruid=1001 euid=1001 rgid=1001 egid=1001 path=/dev/tb_probe
+OPEN_RDONLY OK
+DCMD_GET_TELEMETRY OK rpm=1200 count=0
+DCMD_ACTUATE_VIA_RDONLY_SPOOF OK (VULNERABLE)
+OPEN_RDWR OK
+DCMD_ACTUATE_VIA_RDWR OK rpm=2400
+--- Observer (1002) ---
+CLIENT_ID ruid=1002 euid=1002 rgid=1002 egid=1002 path=/dev/tb_probe
+OPEN_RDONLY OK
+DCMD_GET_TELEMETRY OK rpm=2400 count=2
+DCMD_ACTUATE_VIA_RDONLY_SPOOF OK (VULNERABLE)
+OPEN_RDWR OK
+DCMD_ACTUATE_VIA_RDWR OK rpm=2400
+--- Operator (1003) ---
+CLIENT_ID ruid=1003 euid=1003 rgid=1003 egid=1003 path=/dev/tb_probe
+OPEN_RDONLY OK
+DCMD_GET_TELEMETRY OK rpm=2400 count=4
+DCMD_ACTUATE_VIA_RDONLY_SPOOF OK (VULNERABLE)
+OPEN_RDWR OK
+DCMD_ACTUATE_VIA_RDWR OK rpm=2400
+=== 4. STAGE 2: SECPOL_RESMGR_ATTACH WITHOUT POLICY FILE (FALLBACK CHECK) ===
+PROBE_READY mode=secure main_perms_set=false acl_perms_set=false
+crw-rw-rw-  1 0 0 0,   1 2026-12-14 06:35 /dev/tb_probe
+crw-rw-rw-  1 0 0 0,   0 2026-12-14 06:35 /dev/tb_probe_acl
+=== 5. STAGE 3: SECPOL_RESMGR_ATTACH WITH MOUNT-POINT POLICY + CLIENT AUTH ===
+PROBE_READY mode=secure main_perms_set=true acl_perms_set=true
+crw-r-----  1 1003 1002 0,   1 2026-12-14 06:35 /dev/tb_probe
+crw-rw----+ 1 0    1003 0,   0 2026-12-14 06:35 /dev/tb_probe_acl
+--- getfacl /dev/tb_probe_acl ---
+# file: /dev/tb_probe_acl
+# owner: root
+# group: user3
+# flags: ---
+user::rw-
+user:user2:r--
+group::rw-
+mask::rw-
+other::---
+--- Guest (1001) on /dev/tb_probe ---
+CLIENT_ID ruid=1001 euid=1001 rgid=1001 egid=1001 path=/dev/tb_probe
+OPEN_RDONLY FAIL errno=13 (Permission denied)
+OPEN_RDWR FAIL errno=13 (Permission denied)
+--- Observer (1002) on /dev/tb_probe ---
+CLIENT_ID ruid=1002 euid=1002 rgid=1002 egid=1002 path=/dev/tb_probe
+OPEN_RDONLY OK
+DCMD_GET_TELEMETRY OK rpm=1200 count=0
+DCMD_ACTUATE_VIA_RDONLY_SPOOF FAIL rc=1 (Operation not permitted)
+OPEN_RDWR FAIL errno=13 (Permission denied)
+--- Operator (1003) on /dev/tb_probe ---
+CLIENT_ID ruid=1003 euid=1003 rgid=1003 egid=1003 path=/dev/tb_probe
+OPEN_RDONLY OK
+DCMD_GET_TELEMETRY OK rpm=1200 count=0
+DCMD_ACTUATE_VIA_RDONLY_SPOOF OK (VULNERABLE)
+OPEN_RDWR OK
+DCMD_ACTUATE_VIA_RDWR OK rpm=2400
+--- Guest (1001) on /dev/tb_probe_acl ---
+CLIENT_ID ruid=1001 euid=1001 rgid=1001 egid=1001 path=/dev/tb_probe_acl
+OPEN_RDONLY FAIL errno=13 (Permission denied)
+OPEN_RDWR FAIL errno=13 (Permission denied)
+--- Observer (1002) on /dev/tb_probe_acl ---
+CLIENT_ID ruid=1002 euid=1002 rgid=1002 egid=1002 path=/dev/tb_probe_acl
+OPEN_RDONLY OK
+DCMD_GET_TELEMETRY OK rpm=2400 count=2
+DCMD_ACTUATE_VIA_RDONLY_SPOOF FAIL rc=1 (Operation not permitted)
+OPEN_RDWR FAIL errno=13 (Permission denied)
+--- Server Audit Log ---
+PROBE_READY mode=secure main_perms_set=true acl_perms_set=true
+[AUDIT] DENY ACTUATE_MOCK pid=1646614 kernel_euid=1002 claimed_role=999
+[AUDIT] DENY ACTUATE_MOCK pid=1683478 kernel_euid=1002 claimed_role=999

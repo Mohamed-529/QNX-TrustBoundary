@@ -1,0 +1,5 @@
+# Least-privilege mount-point-only security policy for /dev/trustlab
+#   Owner 1003 (Operator): rw-
+#   ACL u:1002 (Observer): r--
+#   Group/Other (incl. Guest 1001): ---
+mount_point 1003:1003 { rw------- u:1002:r } /dev/trustlab;

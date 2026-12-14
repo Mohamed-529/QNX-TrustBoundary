@@ -1,0 +1,2 @@
+# Valid compiled policy for a different path to test fail-closed perms_set == false
+mount_point 1003:1003 rw------- /dev/unmatched_device;

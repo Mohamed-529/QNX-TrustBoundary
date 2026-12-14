@@ -1,0 +1,40 @@
+=== PHASE A: ENVIRONMENT DISCOVERY ===
+Date (UTC): 2026-12-14T06:29:17Z
+Kernel: Linux DESKTOP-L8UKHIA 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU(s):                                  8
+On-line CPU(s) list:                     0-7
+Model name:                              Intel(R) Core(TM) i5-10310U CPU @ 1.70GHz
+Virtualization:                          VT-x
+Virtualization type:                     full
+NUMA node0 CPU(s):                       0-7
+crw-rw---- 1 root kvm 10, 232 Dec 14 06:27 /dev/kvm
+               total        used        free      shared  buff/cache   available
+Mem:           7.6Gi       599Mi       5.8Gi       3.5Mi       1.4Gi       7.1Gi
+Swap:          2.0Gi          0B       2.0Gi
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G  7.5G  949G   1% /
+C:\             476G  295G  182G  62% /mnt/c
+--- QNX Installations ---
+/opt/qnx/qnx800
+/opt/qnx/qnxsoftwarecenter
+--- QNX SDP Environment ---
+QNX_HOST=/opt/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/opt/qnx/qnx800/target/qnx
+MAKEFLAGS=-I/opt/qnx/qnx800/target/qnx/usr/include
+QNX_HOST=/opt/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/opt/qnx/qnx800/target/qnx
+cc: targets available in /opt/qnx/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntox86_64_cxx
+--- Security Policy Compiler ---
+/opt/qnx/qnx800/host/linux/x86_64/usr/bin/secpolcompile
+--- QEMU & qemu-img ---
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+qemu-img version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.20)
+--- Port Availability Check (2223) ---
+Ports 2222, 2223, 8080 free

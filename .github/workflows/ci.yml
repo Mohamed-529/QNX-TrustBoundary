@@ -1,0 +1,22 @@
+name: QNX-TrustBoundary Host Hygiene & Site CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  host-hygiene-and-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run host hygiene, C safety, link, and secret tests
+        run: python3 -m unittest discover -s tests -p "test_host_*.py" -v
+      - name: Verify static codelab site parity
+        run: python3 scripts/build_site.py --check

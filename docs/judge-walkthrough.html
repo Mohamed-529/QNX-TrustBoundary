@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>5-Minute Judge Walkthrough — QNX-TrustBoundary</title>
+  <style>
+:root { --bg:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --accent:#0F766E; --accent-dark:#115E59; --code-bg:#0F172A; --code-ink:#F8FAFC; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+a { color:#0369A1; }
+a:focus-visible, button:focus-visible { outline:3px solid #0284C7; outline-offset:2px; }
+.skip-link { position:absolute; left:-9999px; top:0; background:#0F172A; color:#FFF; padding:8px 12px; z-index:100; }
+.skip-link:focus { left:8px; top:8px; }
+header.topbar { background:#0F172A; color:#F8FAFC; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.brand { font-weight:700; font-size:16px; }
+.top-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.top-actions a, .menu-btn { color:#F8FAFC; text-decoration:none; border:1px solid #334155; padding:6px 10px; border-radius:6px; font-size:13px; background:#1E293B; cursor:pointer; }
+.menu-btn { display:none; }
+.layout { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:300px 1fr; gap:20px; padding:20px; }
+nav.steps { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; height:fit-content; position:sticky; top:16px; }
+.step-btn { width:100%; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:10px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--ink); margin-bottom:4px; }
+.step-btn:hover { background:#F1F5F9; }
+.step-btn[aria-current="step"] { background:#CCFBF1; border-color:var(--accent); font-weight:700; color:#134E4A; }
+main.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:28px; min-width:0; }
+.progress-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:13px; color:var(--muted); }
+progress { width:100%; height:8px; accent-color:var(--accent); margin-bottom:18px; }
+.step-pane { display:none; }
+.step-pane.active { display:block; }
+.code-wrap { margin:14px 0; border-radius:8px; overflow:hidden; border:1px solid #1E293B; }
+.code-head { background:#1E293B; color:#E2E8F0; padding:6px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-family:ui-monospace,monospace; }
+.copy-btn { background:#334155; color:#F8FAFC; border:1px solid #475569; border-radius:4px; padding:3px 8px; cursor:pointer; font-size:12px; }
+pre { margin:0; padding:14px; background:var(--code-bg); color:var(--code-ink); overflow-x:auto; font-size:13px; line-height:1.45; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:#E2E8F0; color:#0F172A; padding:1px 4px; border-radius:4px; font-size:0.92em; }
+pre code { background:transparent; color:inherit; padding:0; }
+blockquote { margin:14px 0; padding:10px 14px; border-left:4px solid var(--accent); background:#F0FDFA; color:#134E4A; border-radius:0 6px 6px 0; }
+figure.diagram { margin:18px 0; padding:12px; border:1px solid var(--border); border-radius:8px; background:#FFFFFF; text-align:center; }
+figure.diagram img { max-width:100%; height:auto; }
+figure.diagram figcaption { margin-top:8px; font-size:12px; color:var(--muted); }
+.table-wrap { overflow-x:auto; margin:14px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; }
+th { background:#F1F5F9; }
+.pager { display:flex; justify-content:space-between; margin-top:26px; padding-top:16px; border-top:1px solid var(--border); }
+.pager button { background:var(--accent); color:#FFFFFF; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; }
+.pager button[disabled] { background:#94A3B8; cursor:not-allowed; }
+@media (max-width:860px) {
+  .layout { grid-template-columns:1fr; padding:12px; }
+  .menu-btn { display:inline-block; }
+  nav.steps { display:none; position:static; }
+  nav.steps.open { display:block; }
+}
+ .judge-wrap { max-width:960px; margin:20px auto; padding:0 16px; }</style>
+</head>
+<body>
+  <a class="skip-link" href="#judge-main">Skip to walkthrough</a>
+  <header class="topbar">
+    <div class="brand">QNX-TrustBoundary — 5-Minute Judge Walkthrough</div>
+    <div class="top-actions">
+      <a href="index.html">Back to Full Codelab</a>
+      <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+    </div>
+  </header>
+  <div class="judge-wrap">
+    <main class="card" id="judge-main" tabindex="-1">
+      <h1>Five-Minute Judge Walkthrough — The Invisible Trust Boundary</h1>
+<blockquote><p><strong>Important:</strong> All QNX 8.0 terminal outputs, audit logs, and test counts shown in this walkthrough are <strong>recorded evidence</strong> from genuine native QNX 8.0.0 (<code>x86_64</code> QEMU/KVM) execution (<code>evidence/verification_results.json</code>), so judges can evaluate the complete engineering depth without installing QNX SDP 8.0.</p></blockquote>
+<h2>1. The Problem (30 seconds)</h2>
+<p>Opening a QNX device node (<code>/dev/trustlab</code>) does <strong>not</strong> mean the client should be trusted with every custom <code>devctl()</code> command. Legacy resource managers using <code>resmgr_attach()</code> often expose permissive device nodes (<code>0666</code>) and execute <code>io_devctl()</code> handlers without verifying either the caller&#x27;s QNX kernel credentials or the file descriptor&#x27;s open mode (<code>O_RDONLY</code> vs <code>O_RDWR</code>).</p>
+<h2>2. Two-Layer QNX 8.0 Architecture (60 seconds)</h2>
+<p><code>QNX-TrustBoundary</code> teaches developers a progressive migration across three diffable native C11 stages:</p>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Attachment</th><th>Command Auth</th><th>Observed Result on QNX 8.0 (Recorded)</th></tr></thead><tbody><tr><td><strong>Stage A (Legacy)</strong></td><td><code>resmgr_attach()</code> (<code>0666</code>, <code>0:0</code>)</td><td>None (<code>claimed_uid</code> trusted)</td><td>Guest (<code>1001</code>) opens <code>O_RDONLY</code> and sets <code>rpm=3100</code> (<code>claimed_uid=1003</code>)</td></tr><tr><td><strong>Stage B (Policy Only)</strong></td><td><code>secpol_resmgr_attach()</code> + <code>trustlab.secpol</code></td><td>None (<code>io_devctl</code> unprotected)</td><td>Guest (<code>1001</code>) blocked (<code>EACCES</code>); <strong>Observer (<code>1002</code>) still sets <code>rpm=2800</code> over <code>O_RDONLY</code></strong></td></tr><tr><td><strong>Stage C (Hardened)</strong></td><td><code>secpol_resmgr_attach()</code> + <code>0600</code> fail-closed</td><td><code>ConnectClientInfoExt()</code> + <code>ocb-&gt;ioflag</code> + bounds</td><td>Observer <code>CONTROL</code> denied (<code>EBADF</code>); spoofed UID ignored; Operator <code>O_RDWR</code> <code>OK</code></td></tr></tbody></table></div>
+<h2>3. Native QNX 8.0 APIs Used</h2>
+<ul><li><strong>Layer 1 (Device Access):</strong> <code>secpolcompile</code>, <code>secpol_resmgr_attach()</code>, <code>IOFUNC_PC_ACL</code>, <code>mount_point 1003:1003 { rw------- u:1002:r } /dev/trustlab;</code> (mount-point-only policy — no <code>secpolpush</code> needed).</li><li><strong>Layer 2 (Command Authorization):</strong> <code>ConnectClientInfoExt(ctp-&gt;info.scoid, &amp;cinfo, _NTO_CLIENTINFO_GETGROUPS)</code>, <code>ClientInfoExtFree(&amp;cinfo)</code>, <code>ocb-&gt;ioflag &amp; _IO_FLAG_WR</code>, and <code>ctp-&gt;info.srcmsglen</code> / <code>dstmsglen</code> framing checks.</li></ul>
+<h2>4. Recorded Evidence Highlights (<code>34/34 PASSED</code>)</h2>
+<ul><li><strong>Stage C Fail-Closed:</strong> Missing or non-matching policy -&gt; <code>[AUDIT] stage=C decision=FATAL ... reason=security_policy_missing_or_nonmatching</code> (exits <code>3</code>, <code>/dev/trustlab</code> absent).</li><li><strong>Spoofed Identity Rejected:</strong> Observer (<code>1002</code>) passing <code>--claim-role operator --claim-uid 1003</code> -&gt; <code>CMD_DENIED</code> (<code>rc=9</code>), <code>setpoint_rpm</code> preserved.</li><li><strong>Malformed Payloads Rejected:</strong> <code>truncated</code>, <code>bad_version</code>, <code>bad_rpm</code>, <code>bad_flags</code> (<code>EINVAL=22</code>), <code>unknown_cmd</code> (<code>ENOTTY=25</code>).</li><li><strong>Learner Challenge (<code>DCMD_TRUSTLAB_SELF_TEST</code>):</strong> Parameter-tiered <code>QUICK</code> (<code>Observer</code>/<code>Operator</code> <code>O_RDONLY</code>) vs <code>DEEP</code> (<code>Operator</code> <code>O_RDWR</code> only) verified <code>6/6</code> on QNX 8.0 (<code>evidence/challenge_verification.txt</code>).</li></ul>
+<h2>5. Five-Command Reproduction (With QNX SDP 8.0 + QEMU)</h2>
+<div class="code-wrap"><div class="code-head"><span class="lang">bash</span><button type="button" class="copy-btn" aria-label="Copy code">Copy</button></div><pre><code>git clone https://github.com/Mohamed-529/QNX-TrustBoundary.git &amp;&amp; cd QNX-TrustBoundary
+./scripts/start_target.sh
+source /opt/qnx/qnx800/qnxsdp-env.sh &amp;&amp; make clean all
+python3 tests/run_verification_suite.py
+./scripts/reset_target.sh</code></pre></div>
+    </main>
+  </div>
+</body>
+</html>

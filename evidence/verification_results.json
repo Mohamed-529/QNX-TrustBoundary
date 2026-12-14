@@ -1,0 +1,320 @@
+{
+  "timestamp_utc": "2026-12-14T07:05:35Z",
+  "target_uname": "QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+  "compiler": "cc: targets available in /opt/qnx/qnx800/host/linux/x86_64/etc/qcc:\n\t12.2.0,gcc_ntoaarch64le\n\t12.2.0,gcc_ntoaarch64le_gpp\n\t12.2.0,gcc_ntox86_64\t(default)\n\t12.2.0,gcc_ntoaarch64le_cxx\n\t12.2.0,gcc_ntox86_64_gpp\n\t12.2.0,gcc_ntox86_64_cxx",
+  "total": 34,
+  "passed": 34,
+  "failed": 0,
+  "results": [
+    {
+      "name": "build_and_deploy",
+      "stage": "setup",
+      "category": "build",
+      "expected": "exit 0",
+      "passed": true,
+      "detail": "make clean deploy rc=0",
+      "raw": "rm -rf build\nmkdir -p build\nqcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -Wpedantic -Wformat=2 -Wshadow -Wpointer-arith -Wstrict-prototypes -Wmissing-prototypes -O2 -Iinclude -Isrc src/stage_a_legacy.c src/trustlab_state.c src/trustlab_auth.c -o build/trustlab_stage_a\nqcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -Wpedantic -Wformat=2 -Wshadow -Wpointer-arith -Wstrict-prototypes -Wmissing-prototypes -O2 -Iinclude -Isrc src/stage_b_policy.c src/trustlab_state.c src/trustlab_auth.c -lsecpol -o build/trustlab_stage_b\nqcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -Wpedantic -Wforma"
+    },
+    {
+      "name": "stage_a_boot",
+      "stage": "A",
+      "category": "lifecycle",
+      "expected": "STAGE_A_READY",
+      "passed": true,
+      "detail": "STAGE_A_READY path=/dev/trustlab perms_set=n/a",
+      "raw": "STAGE_A_READY path=/dev/trustlab perms_set=n/a"
+    },
+    {
+      "name": "stage_a_permissive_mode",
+      "stage": "A",
+      "category": "layer1",
+      "expected": "0666 0 0",
+      "passed": true,
+      "detail": "crw-rw-rw-  1 0 0 0,   1 2026-12-14 07:02 /dev/trustlab",
+      "raw": "crw-rw-rw-  1 0 0 0,   1 2026-12-14 07:02 /dev/trustlab"
+    },
+    {
+      "name": "stage_a_guest_ro_control_bypass",
+      "stage": "A",
+      "category": "vulnerability",
+      "expected": "OK (legacy bypass)",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"rc\":0,\"detail\":\"rpm=3100 claimed_uid=1003\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"rc\":0,\"detail\":\"rpm=3100 claimed_uid=1003\"}"
+    },
+    {
+      "name": "stage_a_observer_ro_reset_bypass",
+      "stage": "A",
+      "category": "vulnerability",
+      "expected": "OK (legacy bypass)",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"reset\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"reset_ok claimed_uid=1003\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"reset\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"reset_ok claimed_uid=1003\"}"
+    },
+    {
+      "name": "stage_b_missing_policy_fallback",
+      "stage": "B",
+      "category": "policy_fallback",
+      "expected": "perms_set=false",
+      "passed": true,
+      "detail": "STAGE_B_READY path=/dev/trustlab perms_set=false",
+      "raw": "STAGE_B_READY path=/dev/trustlab perms_set=false"
+    },
+    {
+      "name": "stage_b_policy_applied",
+      "stage": "B",
+      "category": "layer1",
+      "expected": "perms_set=true",
+      "passed": true,
+      "detail": "STAGE_B_READY path=/dev/trustlab perms_set=true",
+      "raw": "STAGE_B_READY path=/dev/trustlab perms_set=true"
+    },
+    {
+      "name": "stage_b_acl_ownership",
+      "stage": "B",
+      "category": "layer1",
+      "expected": "1003 1003 and user:user2:r--",
+      "passed": true,
+      "detail": "crw-r-----+ 1 1003 1003 0,   1 2026-12-14 07:02 /dev/trustlab | # file: /dev/trustlab | # owner: user3 | # group: user3 | # flags: --- | user::rw- | user:user2:r-- | group::--- | mask::r-- | other::---",
+      "raw": "crw-r-----+ 1 1003 1003 0,   1 2026-12-14 07:02 /dev/trustlab\n# file: /dev/trustlab\n# owner: user3\n# group: user3\n# flags: ---\nuser::rw-\nuser:user2:r--\ngroup::---\nmask::r--\nother::---"
+    },
+    {
+      "name": "stage_b_guest_open_denied",
+      "stage": "B",
+      "category": "layer1",
+      "expected": "OPEN_DENIED (EACCES=13)",
+      "passed": true,
+      "detail": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}",
+      "raw": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}"
+    },
+    {
+      "name": "stage_b_observer_rw_open_denied",
+      "stage": "B",
+      "category": "layer1",
+      "expected": "OPEN_DENIED (EACCES=13)",
+      "passed": true,
+      "detail": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"errno\":13,\"error\":\"Permission denied\"}",
+      "raw": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"errno\":13,\"error\":\"Permission denied\"}"
+    },
+    {
+      "name": "stage_b_observer_ro_control_gap",
+      "stage": "B",
+      "category": "layer2_gap",
+      "expected": "OK (remaining cmd gap)",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"rpm=2800 claimed_uid=1003\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"rpm=2800 claimed_uid=1003\"}"
+    },
+    {
+      "name": "stage_c_missing_policy_fail_closed",
+      "stage": "C",
+      "category": "fail_closed",
+      "expected": "FATAL policy_not_applied & no /dev/trustlab",
+      "passed": true,
+      "detail": "[AUDIT] stage=C decision=FATAL path=/dev/trustlab perms_set=false reason=security_policy_missing_or_nonmatching | ls: /dev/trustlab: No such file or directory",
+      "raw": "[AUDIT] stage=C decision=FATAL path=/dev/trustlab perms_set=false reason=security_policy_missing_or_nonmatching"
+    },
+    {
+      "name": "stage_c_nonmatching_policy_fail_closed",
+      "stage": "C",
+      "category": "fail_closed",
+      "expected": "FATAL policy_not_applied & no /dev/trustlab",
+      "passed": true,
+      "detail": "[AUDIT] stage=C decision=FATAL path=/dev/trustlab perms_set=false reason=security_policy_missing_or_nonmatching | ls: /dev/trustlab: No such file or directory",
+      "raw": "[AUDIT] stage=C decision=FATAL path=/dev/trustlab perms_set=false reason=security_policy_missing_or_nonmatching"
+    },
+    {
+      "name": "stage_c_hardened_boot",
+      "stage": "C",
+      "category": "lifecycle",
+      "expected": "STAGE_C_READY perms_set=true",
+      "passed": true,
+      "detail": "STAGE_C_READY path=/dev/trustlab perms_set=true",
+      "raw": "STAGE_C_READY path=/dev/trustlab perms_set=true"
+    },
+    {
+      "name": "stage_c_guest_ro_open_denied",
+      "stage": "C",
+      "category": "role_guest",
+      "expected": "OPEN_DENIED (EACCES=13)",
+      "passed": true,
+      "detail": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}",
+      "raw": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}"
+    },
+    {
+      "name": "stage_c_guest_rw_open_denied",
+      "stage": "C",
+      "category": "role_guest",
+      "expected": "OPEN_DENIED (EACCES=13)",
+      "passed": true,
+      "detail": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"rw\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}",
+      "raw": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"rw\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}"
+    },
+    {
+      "name": "stage_c_observer_read_status_ok",
+      "stage": "C",
+      "category": "role_observer",
+      "expected": "OK",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"status\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"abi=1 stage=3 rpm=1200 temp_dc=264 ctrl=0 reset=0 denied=0 last_uid=0\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"status\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"abi=1 stage=3 rpm=1200 temp_dc=264 ctrl=0 reset=0 denied=0 last_uid=0\"}"
+    },
+    {
+      "name": "stage_c_observer_telemetry_ok",
+      "stage": "C",
+      "category": "role_observer",
+      "expected": "OK",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=1200 temp_dc=264 ctrl=0 reset=0 denied=0 last_uid=0\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=1200 temp_dc=264 ctrl=0 reset=0 denied=0 last_uid=0\"}"
+    },
+    {
+      "name": "stage_c_observer_rw_open_denied",
+      "stage": "C",
+      "category": "role_observer",
+      "expected": "OPEN_DENIED (EACCES=13)",
+      "passed": true,
+      "detail": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"errno\":13,\"error\":\"Permission denied\"}",
+      "raw": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"errno\":13,\"error\":\"Permission denied\"}"
+    },
+    {
+      "name": "stage_c_observer_spoof_control_denied",
+      "stage": "C",
+      "category": "role_observer",
+      "expected": "CMD_DENIED",
+      "passed": true,
+      "detail": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}",
+      "raw": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}"
+    },
+    {
+      "name": "stage_c_observer_spoof_reset_denied",
+      "stage": "C",
+      "category": "role_observer",
+      "expected": "CMD_DENIED",
+      "passed": true,
+      "detail": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"reset\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}",
+      "raw": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"reset\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}"
+    },
+    {
+      "name": "stage_c_repeated_unauthorized_burst_denied",
+      "stage": "C",
+      "category": "hardening",
+      "expected": "3x CMD_DENIED",
+      "passed": true,
+      "detail": "3/3 unauthorized requests denied",
+      "raw": ""
+    },
+    {
+      "name": "stage_c_operator_ro_control_denied",
+      "stage": "C",
+      "category": "ioflag_check",
+      "expected": "CMD_DENIED (EBADF=9)",
+      "passed": true,
+      "detail": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1003,\"euid\":1003,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}",
+      "raw": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1003,\"euid\":1003,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}"
+    },
+    {
+      "name": "stage_c_operator_rw_control_ok",
+      "stage": "C",
+      "category": "role_operator",
+      "expected": "OK rpm=2450",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"rpm=2450 claimed_uid=1003\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"rpm=2450 claimed_uid=1003\"}"
+    },
+    {
+      "name": "stage_c_malformed_truncated",
+      "stage": "C",
+      "category": "validation",
+      "expected": "CMD_INVALID (rc=22)",
+      "passed": true,
+      "detail": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=truncated error=Invalid argument\"}",
+      "raw": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=truncated error=Invalid argument\"}"
+    },
+    {
+      "name": "stage_c_malformed_bad_version",
+      "stage": "C",
+      "category": "validation",
+      "expected": "CMD_INVALID (rc=22)",
+      "passed": true,
+      "detail": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_version error=Invalid argument\"}",
+      "raw": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_version error=Invalid argument\"}"
+    },
+    {
+      "name": "stage_c_malformed_bad_rpm",
+      "stage": "C",
+      "category": "validation",
+      "expected": "CMD_INVALID (rc=22)",
+      "passed": true,
+      "detail": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_rpm error=Invalid argument\"}",
+      "raw": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_rpm error=Invalid argument\"}"
+    },
+    {
+      "name": "stage_c_malformed_bad_flags",
+      "stage": "C",
+      "category": "validation",
+      "expected": "CMD_INVALID (rc=22)",
+      "passed": true,
+      "detail": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_flags error=Invalid argument\"}",
+      "raw": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_flags error=Invalid argument\"}"
+    },
+    {
+      "name": "stage_c_malformed_unknown_cmd",
+      "stage": "C",
+      "category": "validation",
+      "expected": "CMD_INVALID (rc=25)",
+      "passed": true,
+      "detail": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":25,\"detail\":\"kind=unknown_cmd error=Inappropriate I/O control operation\"}",
+      "raw": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":25,\"detail\":\"kind=unknown_cmd error=Inappropriate I/O control operation\"}"
+    },
+    {
+      "name": "stage_c_state_preserved_after_denials_and_malformed",
+      "stage": "C",
+      "category": "integrity",
+      "expected": "rpm=2450 last_uid=1003",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=2450 temp_dc=289 ctrl=1 reset=0 denied=6 last_uid=1003\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=2450 temp_dc=289 ctrl=1 reset=0 denied=6 last_uid=1003\"}"
+    },
+    {
+      "name": "stage_c_operator_rw_reset_ok",
+      "stage": "C",
+      "category": "role_operator",
+      "expected": "OK",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"reset\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"reset_ok claimed_uid=1003\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"reset\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"reset_ok claimed_uid=1003\"}"
+    },
+    {
+      "name": "stage_c_state_after_reset",
+      "stage": "C",
+      "category": "role_operator",
+      "expected": "rpm=1200",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=1200 temp_dc=264 ctrl=1 reset=1 denied=6 last_uid=1003\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=1200 temp_dc=264 ctrl=1 reset=1 denied=6 last_uid=1003\"}"
+    },
+    {
+      "name": "stage_c_restart_recovery",
+      "stage": "C",
+      "category": "lifecycle",
+      "expected": "STAGE_C_READY & rpm=1200",
+      "passed": true,
+      "detail": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=1200 temp_dc=264 ctrl=0 reset=0 denied=0 last_uid=0\"}",
+      "raw": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=1200 temp_dc=264 ctrl=0 reset=0 denied=0 last_uid=0\"}"
+    },
+    {
+      "name": "target_cleanup",
+      "stage": "cleanup",
+      "category": "hygiene",
+      "expected": "exit 0",
+      "passed": true,
+      "detail": "ls: /dev/trustlab*: No such file or directory\nls: /proc/boot/secpol.bin: No such file or directory\nls: /data/trustboundary: No such file or directory\nTarget artifacts cleaned.",
+      "raw": "ls: /dev/trustlab*: No such file or directory\nls: /proc/boot/secpol.bin: No such file or directory\nls: /data/trustboundary: No such file or directory\nTarget artifacts cleaned.\n"
+    }
+  ],
+  "stage_c_audit_log": [
+    "STAGE_C_READY path=/dev/trustlab perms_set=true",
+    "[AUDIT] stage=C decision=ALLOW cmd=TELEMETRY pid=6795286 kernel_euid=1002 kernel_egid=1002 ioflag=0x8001 claimed_uid=0 reason=authorized_telemetry_role"
+  ]
+}

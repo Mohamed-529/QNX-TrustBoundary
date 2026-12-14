@@ -1,0 +1,31 @@
+﻿ls: /dev/tb_probe*: No such file or directory
+ls: /proc/boot/secpol.bin: No such file or directory
+ls: /data/trustboundary: No such file or directory
+Target artifacts cleaned.
+Stopping isolated QNX-TrustBoundary QEMU (PID 306)...
+Isolated target stopped.
+Formatting '/root/qnx-trustboundary-vm/overlay-disposable.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=157135360 backing_file=/root/qnx-trustboundary-vm/base-qnx8.raw backing_fmt=raw lazy_refcounts=off refcount_bits=16
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         clean_base            0 B 2026-12-14 06:35:59 00:00:00.000          0
+
+=== POST-ROLLBACK TARGET HEALTH ===
+
+=== POST-ROLLBACK TARGET HEALTH ===
+=== ISOLATED TARGET HEALTH CHECK ===
+QEMU_PID=657 (running)
+UNAME=QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+ARCH=x86pc
+ID=uid=0(root) gid=0(root) groups=0(root)
+SECPOL_FILE=ls: /proc/boot/secpol.bin: No such file or directory
+USERS=root:0:0 sshd:15:15 qnxuser:1000:1000 user1:1001:1001 user2:1002:1002 user3:1003:1003 user4:1004:1004 user5:1005:1005 user6:1006:1006 
+ls: /data/trustboundary: No such file or directory
+ls: /proc/boot/secpol.bin: No such file or directory
+make: Entering directory '/mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary'
+rm -rf build
+mkdir -p build
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 src/env_probe.c -lsecpol -o build/env_probe
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 src/tb_resmgr_probe.c -lsecpol -o build/tb_resmgr_probe
+qcc -Vgcc_ntox86_64 -std=c11 -Wall -Wextra -Werror -O2 clients/tb_client_probe.c -o build/tb_client_probe
+secpolcompile -o build/trust_probe.bin policies/trust_probe.secpol
+make: Leaving directory '/mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary'

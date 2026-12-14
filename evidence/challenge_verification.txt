@@ -1,0 +1,26 @@
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/challenge_resmgr -> /data/trustboundary/challenge_resmgr
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/challenge_client -> /data/trustboundary/challenge_client
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/trustlab.bin -> /data/trustboundary/trustlab.bin
+CHALLENGE_READY path=/dev/trustlab perms_set=true
+--- Guest (1001) QUICK -> OPEN_DENIED ---
+OPEN_DENIED errno=13 (Permission denied)
+--- Observer (1002) QUICK ro -> OK ---
+SELF_TEST uid=1002 mode=ro profile=1 rc=0 (No error) result_code=1
+--- Observer (1002) DEEP ro -> CMD_DENIED (EBADF=9) ---
+SELF_TEST uid=1002 mode=ro profile=2 rc=9 (Bad file descriptor) result_code=0
+--- Operator (1003) DEEP ro -> CMD_DENIED (EBADF=9) ---
+SELF_TEST uid=1003 mode=ro profile=2 rc=9 (Bad file descriptor) result_code=0
+--- Operator (1003) DEEP rw -> OK ---
+SELF_TEST uid=1003 mode=rw profile=2 rc=0 (No error) result_code=2
+--- Operator (1003) invalid profile=99 rw -> CMD_INVALID (EINVAL=22) ---
+SELF_TEST uid=1003 mode=rw profile=99 rc=22 (Invalid argument) result_code=0
+CHALLENGE_READY path=/dev/trustlab perms_set=true
+[AUDIT] stage=CHALLENGE decision=ALLOW cmd=SELF_TEST_QUICK pid=7319574 kernel_euid=1002 kernel_egid=1002 ioflag=0x8001 claimed_uid=0 reason=authorized
+[AUDIT] stage=CHALLENGE decision=DENY cmd=SELF_TEST_DEEP pid=7331862 kernel_euid=1002 kernel_egid=1002 ioflag=0x8001 claimed_uid=0 reason=write_open_mode_required
+[AUDIT] stage=CHALLENGE decision=DENY cmd=SELF_TEST_DEEP pid=7344150 kernel_euid=1003 kernel_egid=1003 ioflag=0x8001 claimed_uid=0 reason=write_open_mode_required
+[AUDIT] stage=CHALLENGE decision=ALLOW cmd=SELF_TEST_DEEP pid=7356438 kernel_euid=1003 kernel_egid=1003 ioflag=0x8003 claimed_uid=0 reason=authorized
+[AUDIT] stage=CHALLENGE decision=INVALID cmd=SELF_TEST pid=7368726 kernel_euid=1003 kernel_egid=1003 ioflag=0x8003 claimed_uid=0 reason=invalid_abi_or_profile
+ls: /dev/trustlab*: No such file or directory
+ls: /proc/boot/secpol.bin: No such file or directory
+ls: /data/trustboundary: No such file or directory
+Target artifacts cleaned.

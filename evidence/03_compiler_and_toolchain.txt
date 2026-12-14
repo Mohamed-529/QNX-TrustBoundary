@@ -1,0 +1,43 @@
+=== COMPILER ENVIRONMENT ===
+QNX_HOST=/opt/qnx/qnx800/host/linux/x86_64
+QNX_TARGET=/opt/qnx/qnx800/target/qnx
+cc: targets available in /opt/qnx/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntox86_64_cxx
+=== COMPILING src/env_probe.c ===
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/env_probe -> /data/trustboundary/env_probe
+=== EXECUTING ON TARGET ===
+ENV_PROBE_OK sysname=QNX release=8.0.0 machine=x86pc pid=880661 euid=0 cycles_per_sec=2408760292 probe_cycles=474310 default_secpol=absent
+=== SECPOL TOOLCHAIN ===
+/opt/qnx/qnx800/host/linux/x86_64/usr/bin/secpolcompile
+usage: secpolcompile [-em] [-p policy-id] [-o output-file] file ...
+
+  -e Output as a secpolgenerate event file instead of a binary policy
+  -m Create a mutable policy allowing subsequent versions to be
+     pushed to procnto during development
+  -o Path for output file
+  -p Policy id (see docs)
+--- Headers & Libraries ---
+-rw-r--r-- 1 root root 27802 Dec 13 05:43 /opt/qnx/qnx800/target/qnx/usr/include/secpol/secpol.h
+lrwxrwxrwx 1 root root    14 Dec 13 05:43 /opt/qnx/qnx800/target/qnx/x86_64/lib/libsecpol.so -> libsecpol.so.1
+-rwxr-xr-x 1 root root 27048 Dec 13 05:43 /opt/qnx/qnx800/target/qnx/x86_64/lib/libsecpol.so.1
+--- secpol_resmgr_attach declaration ---
+616:int secpol_resmgr_attach(secpol_file_t *handle__, struct _dispatch *dpp__,
+617-                         struct _resmgr_attr *attr__, const char *path__,
+618-                         enum _file_type file_type__, unsigned flags__,
+619-                         const struct _resmgr_connect_funcs *connect_funcs__,
+620-                         const struct _resmgr_io_funcs *io_funcs__,
+621-                         struct _iofunc_attr *iofunc_attr__, bool *perms_set__);
+--- ConnectClientInfoExt / ClientInfoExtFree ---
+750:extern int ConnectClientInfoExt(int __scoid, struct _client_info **__info_pp, int flags);
+751:extern int ClientInfoExtFree(struct _client_info **__info_pp);
+--- resmgr_attach / iofunc_attr_init / iofunc_devctl ---
+100:int resmgr_attach(dispatch_t *dpp, resmgr_attr_t *attr, const char *path,
+510:extern void iofunc_attr_init(iofunc_attr_t *__attr, mode_t __mode, iofunc_attr_t *__dattr, struct _client_info *__info);
+511:#define iofunc_attr_init(__attr, __mode, __dattr, __info)	(iofunc_attr_init_sized((__attr), (__mode), (__dattr), (__info), sizeof(iofunc_attr_t)))
+526:extern int iofunc_devctl_verify(const resmgr_context_t * const ctp, const io_devctl_t * const msg, const iofunc_ocb_t * const ocb, const unsigned requested_checks ) __attribute__ ((deprecated));
+553:extern int iofunc_devctl(resmgr_context_t *__ctp, io_devctl_t *__msg, iofunc_ocb_t *__ocb, iofunc_attr_t *__attr);

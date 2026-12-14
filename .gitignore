@@ -1,0 +1,14 @@
+build/
+*.o
+*.bin
+*.sym
+*.kev
+*.ifs
+*.raw
+*.qcow2
+*.vmdk
+*.key
+*.pem
+*id_qnx*
+*.lic
+.env

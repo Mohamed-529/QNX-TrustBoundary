@@ -1,0 +1,11 @@
+# Mount-point-only security policy for QNX-TrustBoundary feasibility probe.
+# Per QNX 8.0 documentation, mount_point rules do not depend on caller types
+# and can be used without enabling a full system-wide policy (no secpolpush).
+#
+# Roles:
+#   uid 1001 (user1) -> Guest (no device access)
+#   uid 1002 (user2) -> Observer (read-only telemetry)
+#   uid 1003 (user3) -> Operator (read/write + mock control)
+
+mount_point 1003:1002 rw-r----- /dev/tb_probe;
+mount_point 0:1003 { rw-rw---- u:1002:r } /dev/tb_probe_acl;
