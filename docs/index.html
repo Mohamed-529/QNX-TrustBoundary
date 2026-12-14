@@ -5,25 +5,38 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>The Invisible Trust Boundary: Build, Break, Migrate and Secure a QNX 8.0 Resource Manager</title>
   <style>
-:root { --bg:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --accent:#0F766E; --accent-dark:#115E59; --code-bg:#0F172A; --code-ink:#F8FAFC; }
+:root { --bg:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --accent:#0F766E; --accent-dark:#115E59; --code-bg:#0F172A; --code-ink:#F8FAFC; --ok:#15803D; --warn:#B45309; --bad:#B91C1C; }
 * { box-sizing:border-box; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; transition:none !important; } }
 body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
 a { color:#0369A1; }
-a:focus-visible, button:focus-visible { outline:3px solid #0284C7; outline-offset:2px; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #0284C7; outline-offset:2px; }
 .skip-link { position:absolute; left:-9999px; top:0; background:#0F172A; color:#FFF; padding:8px 12px; z-index:100; }
 .skip-link:focus { left:8px; top:8px; }
 header.topbar { background:#0F172A; color:#F8FAFC; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-.brand { font-weight:700; font-size:16px; }
-.top-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.brand { font-weight:700; font-size:15px; }
+.top-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .top-actions a, .menu-btn { color:#F8FAFC; text-decoration:none; border:1px solid #334155; padding:6px 10px; border-radius:6px; font-size:13px; background:#1E293B; cursor:pointer; }
+.top-actions a[aria-current="page"] { background:#0F766E; border-color:#14B8A6; font-weight:700; }
 .menu-btn { display:none; }
-.layout { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:300px 1fr; gap:20px; padding:20px; }
+.discovery-strip { max-width:1220px; margin:16px auto 0; padding:0 20px; }
+.discovery-card { background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+.path-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.path-box { border:1px solid var(--border); border-radius:8px; padding:12px; background:#F8FAFC; }
+.path-box h2 { margin:0 0 6px; font-size:14px; color:#0F172A; }
+.path-box p { margin:0 0 8px; font-size:12.5px; color:var(--muted); }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,monospace; }
+.badge-verified { background:#DCFCE7; color:#14532D; border:1px solid #86EFAC; }
+.badge-model { background:#FEF3C7; color:#78350F; border:1px solid #FCD34D; }
+.badge-na { background:#E2E8F0; color:#334155; border:1px solid #CBD5E1; }
+.badge-bad { background:#FEE2E2; color:#7F1D1D; border:1px solid #FCA5A5; }
+.layout { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:300px 1fr; gap:20px; padding:16px 20px 24px; }
 nav.steps { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; height:fit-content; position:sticky; top:16px; }
 .step-btn { width:100%; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:10px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--ink); margin-bottom:4px; }
 .step-btn:hover { background:#F1F5F9; }
 .step-btn[aria-current="step"] { background:#CCFBF1; border-color:var(--accent); font-weight:700; color:#134E4A; }
-main.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:28px; min-width:0; }
-.progress-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:13px; color:var(--muted); }
+main.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:26px; min-width:0; }
+.progress-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:13px; color:var(--muted); flex-wrap:wrap; }
 progress { width:100%; height:8px; accent-color:var(--accent); margin-bottom:18px; }
 .step-pane { display:none; }
 .step-pane.active { display:block; }
@@ -39,13 +52,28 @@ figure.diagram img { max-width:100%; height:auto; }
 figure.diagram figcaption { margin-top:8px; font-size:12px; color:var(--muted); }
 .table-wrap { overflow-x:auto; margin:14px 0; }
 table { width:100%; border-collapse:collapse; font-size:13px; }
-th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; }
+th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#F1F5F9; }
 .pager { display:flex; justify-content:space-between; margin-top:26px; padding-top:16px; border-top:1px solid var(--border); }
-.pager button { background:var(--accent); color:#FFFFFF; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; }
+.pager button, .btn-primary { background:var(--accent); color:#FFFFFF; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; font-size:13px; }
 .pager button[disabled] { background:#94A3B8; cursor:not-allowed; }
+.pg-wrap { max-width:1120px; margin:20px auto; padding:0 16px 32px; }
+.controls-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.ctrl label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px; }
+.ctrl select { width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:#FFFFFF; color:#0F172A; font-size:13px; }
+.pipeline { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:16px 0; }
+.pipe-node { border:2px solid var(--border); border-radius:8px; padding:10px 8px; background:#F8FAFC; font-size:12px; text-align:center; }
+.pipe-node.pass { border-color:#15803D; background:#F0FDF4; color:#14532D; }
+.pipe-node.deny { border-color:#B91C1C; background:#FEF2F2; color:#7F1D1D; }
+.pipe-node.skip { border-style:dashed; color:#64748B; background:#F1F5F9; }
+.pipe-node strong { display:block; margin-bottom:4px; font-size:11.5px; }
+.challenge-row { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.ch-btn { border:1px solid var(--border); background:#F8FAFC; padding:7px 11px; border-radius:6px; cursor:pointer; font-size:12.5px; color:#0F172A; font-weight:600; }
+.ch-btn:hover { background:#E2E8F0; }
 @media (max-width:860px) {
-  .layout { grid-template-columns:1fr; padding:12px; }
+  .layout, .path-grid, .controls-grid, .pipeline { grid-template-columns:1fr; }
+  .layout { padding:12px; }
+  .discovery-strip { padding:0 12px; }
   .menu-btn { display:inline-block; }
   nav.steps { display:none; position:static; }
   nav.steps.open { display:block; }
@@ -58,10 +86,37 @@ th { background:#F1F5F9; }
     <div class="brand">The Invisible Trust Boundary: Build, Break, Migrate and Secure a QNX 8.0 Resource Manager</div>
     <div class="top-actions">
       <button type="button" class="menu-btn" id="menu-toggle" aria-expanded="false" aria-controls="step-nav">Modules</button>
-      <a href="judge-walkthrough.html">5-Min Judge Walkthrough</a>
+      <a href="index.html" aria-current="page">Codelab (55m)</a>
+      <a href="playground.html" >Decision Playground</a>
+      <a href="judge-walkthrough.html" >5-Min Judge &amp; Claims</a>
       <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
     </div>
   </header>
+  <section class="discovery-strip" aria-label="60-second discovery and entry paths">
+    <div class="discovery-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div><strong>60-Second Discovery:</strong> Opening a QNX device (<code>open()</code>) does not authorize custom <code>devctl()</code> commands. Migrate from <strong>Stage A (0666 legacy)</strong> &rarr; <strong>Stage B (<code>secpol_resmgr_attach</code> Layer 1)</strong> &rarr; <strong>Stage C (<code>ConnectClientInfoExt</code> + <code>ocb-&gt;ioflag</code> Layer 2)</strong>.</div>
+        <span class="badge badge-verified">34/34 Native QNX 8.0 · 5/5 Mutations · 6/6 Challenge</span>
+      </div>
+      <div class="path-grid">
+        <div class="path-box">
+          <h2>Path A · 60-Second Discovery</h2>
+          <p>See why POSIX device permissions alone leave an <code>O_RDONLY &rarr; CONTROL</code> gap, and how two-layer QNX 8.0 defense closes it.</p>
+          <a href="playground.html">Launch Interactive Decision Lab &rarr;</a>
+        </div>
+        <div class="path-box">
+          <h2>Path B · 5-Min Judge Walkthrough</h2>
+          <p>No QNX SDK required. Inspect recorded native QNX 8.0 evidence, 5/5 security mutations, benchmark overhead, and 15 verified claims.</p>
+          <a href="judge-walkthrough.html">Open Evidence-First Walkthrough &rarr;</a>
+        </div>
+        <div class="path-box">
+          <h2>Path C · 55-Min Native Codelab</h2>
+          <p>Build, break, migrate, and harden <code>/dev/trustlab</code> step by step on QNX 8.0 below, plus complete the learner challenge.</p>
+          <a href="#main-content">Start Module 0 Below &darr;</a>
+        </div>
+      </div>
+    </div>
+  </section>
   <div class="layout">
     <nav class="steps" id="step-nav" aria-label="Codelab modules">
       <button type="button" class="step-btn" data-step="0" aria-current="step"><span>Module 0: Discover the Invisible Trust Boundary</span><span aria-label="duration">4:00</span></button><button type="button" class="step-btn" data-step="1" aria-current="false"><span>Module 1: Build the Legacy Resource Manager (Stage A)</span><span aria-label="duration">7:00</span></button><button type="button" class="step-btn" data-step="2" aria-current="false"><span>Module 2: Break the Trust Assumption</span><span aria-label="duration">6:00</span></button><button type="button" class="step-btn" data-step="3" aria-current="false"><span>Module 3: Migrate to QNX Security Policy (Stage B — Layer 1)</span><span aria-label="duration">8:00</span></button><button type="button" class="step-btn" data-step="4" aria-current="false"><span>Module 4: Secure Commands with Trusted Client Identity (Stage C — Layer 2)</span><span aria-label="duration">10:00</span></button><button type="button" class="step-btn" data-step="5" aria-current="false"><span>Module 5: Verify the Complete Security Matrix</span><span aria-label="duration">7:00</span></button><button type="button" class="step-btn" data-step="6" aria-current="false"><span>Module 6: Independent Learner Challenge</span><span aria-label="duration">6:00</span></button><button type="button" class="step-btn" data-step="7" aria-current="false"><span>Module 7: Reuse, Troubleshoot, and Clean Up</span><span aria-label="duration">7:00</span></button>
@@ -252,7 +307,6 @@ SELF_TEST uid=1003 mode=rw profile=99 rc=22 (Invalid argument) result_code=0</co
       prev.disabled = cur === 0;
       next.disabled = cur === total - 1;
       location.hash = `#${cur}`;
-      window.scrollTo({ top: 0, behavior: 'auto' });
     }
     btns.forEach((b, i) => b.addEventListener('click', () => { show(i); nav.classList.remove('open'); }));
     prev.addEventListener('click', () => show(cur - 1));
@@ -262,18 +316,15 @@ SELF_TEST uid=1003 mode=rw profile=99 rc=22 (Invalid argument) result_code=0</co
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'ArrowRight' && cur < total - 1) show(cur + 1);
       if (e.key === 'ArrowLeft' && cur > 0) show(cur - 1);
     });
     document.querySelectorAll('.copy-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const code = btn.closest('.code-wrap').querySelector('code').textContent;
-        try {
-          await navigator.clipboard.writeText(code);
-          btn.textContent = 'Copied';
-          setTimeout(() => btn.textContent = 'Copy', 1500);
-        } catch { btn.textContent = 'Select'; }
+        try { await navigator.clipboard.writeText(code); btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1500); }
+        catch { btn.textContent = 'Select'; }
       });
     });
     const initHash = parseInt((location.hash || '#0').slice(1), 10);

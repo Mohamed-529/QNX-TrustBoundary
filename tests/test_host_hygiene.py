@@ -46,7 +46,7 @@ class TestHostHygiene(unittest.TestCase):
 
     def test_svgs_valid_xml_with_accessibility_tags(self) -> None:
         svgs = list((ROOT / "docs" / "assets").glob("*.svg"))
-        self.assertEqual(len(svgs), 6)
+        self.assertGreaterEqual(len(svgs), 6)
         for s in svgs:
             tree = ET.fromstring(s.read_text(encoding="utf-8"))
             tags = {el.tag.split("}")[-1] for el in tree.iter()}

@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Trust Boundary Playground — QNX-TrustBoundary</title>
+  <style>
+:root { --bg:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --accent:#0F766E; --accent-dark:#115E59; --code-bg:#0F172A; --code-ink:#F8FAFC; --ok:#15803D; --warn:#B45309; --bad:#B91C1C; }
+* { box-sizing:border-box; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; transition:none !important; } }
+body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
+a { color:#0369A1; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #0284C7; outline-offset:2px; }
+.skip-link { position:absolute; left:-9999px; top:0; background:#0F172A; color:#FFF; padding:8px 12px; z-index:100; }
+.skip-link:focus { left:8px; top:8px; }
+header.topbar { background:#0F172A; color:#F8FAFC; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+.brand { font-weight:700; font-size:15px; }
+.top-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.top-actions a, .menu-btn { color:#F8FAFC; text-decoration:none; border:1px solid #334155; padding:6px 10px; border-radius:6px; font-size:13px; background:#1E293B; cursor:pointer; }
+.top-actions a[aria-current="page"] { background:#0F766E; border-color:#14B8A6; font-weight:700; }
+.menu-btn { display:none; }
+.discovery-strip { max-width:1220px; margin:16px auto 0; padding:0 20px; }
+.discovery-card { background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+.path-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.path-box { border:1px solid var(--border); border-radius:8px; padding:12px; background:#F8FAFC; }
+.path-box h2 { margin:0 0 6px; font-size:14px; color:#0F172A; }
+.path-box p { margin:0 0 8px; font-size:12.5px; color:var(--muted); }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,monospace; }
+.badge-verified { background:#DCFCE7; color:#14532D; border:1px solid #86EFAC; }
+.badge-model { background:#FEF3C7; color:#78350F; border:1px solid #FCD34D; }
+.badge-na { background:#E2E8F0; color:#334155; border:1px solid #CBD5E1; }
+.badge-bad { background:#FEE2E2; color:#7F1D1D; border:1px solid #FCA5A5; }
+.layout { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:300px 1fr; gap:20px; padding:16px 20px 24px; }
+nav.steps { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; height:fit-content; position:sticky; top:16px; }
+.step-btn { width:100%; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:10px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--ink); margin-bottom:4px; }
+.step-btn:hover { background:#F1F5F9; }
+.step-btn[aria-current="step"] { background:#CCFBF1; border-color:var(--accent); font-weight:700; color:#134E4A; }
+main.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:26px; min-width:0; }
+.progress-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:13px; color:var(--muted); flex-wrap:wrap; }
+progress { width:100%; height:8px; accent-color:var(--accent); margin-bottom:18px; }
+.step-pane { display:none; }
+.step-pane.active { display:block; }
+.code-wrap { margin:14px 0; border-radius:8px; overflow:hidden; border:1px solid #1E293B; }
+.code-head { background:#1E293B; color:#E2E8F0; padding:6px 12px; display:flex; justify-content:space-between; align-items:center; font-size:12px; font-family:ui-monospace,monospace; }
+.copy-btn { background:#334155; color:#F8FAFC; border:1px solid #475569; border-radius:4px; padding:3px 8px; cursor:pointer; font-size:12px; }
+pre { margin:0; padding:14px; background:var(--code-bg); color:var(--code-ink); overflow-x:auto; font-size:13px; line-height:1.45; }
+code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:#E2E8F0; color:#0F172A; padding:1px 4px; border-radius:4px; font-size:0.92em; }
+pre code { background:transparent; color:inherit; padding:0; }
+blockquote { margin:14px 0; padding:10px 14px; border-left:4px solid var(--accent); background:#F0FDFA; color:#134E4A; border-radius:0 6px 6px 0; }
+figure.diagram { margin:18px 0; padding:12px; border:1px solid var(--border); border-radius:8px; background:#FFFFFF; text-align:center; }
+figure.diagram img { max-width:100%; height:auto; }
+figure.diagram figcaption { margin-top:8px; font-size:12px; color:var(--muted); }
+.table-wrap { overflow-x:auto; margin:14px 0; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#F1F5F9; }
+.pager { display:flex; justify-content:space-between; margin-top:26px; padding-top:16px; border-top:1px solid var(--border); }
+.pager button, .btn-primary { background:var(--accent); color:#FFFFFF; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; font-size:13px; }
+.pager button[disabled] { background:#94A3B8; cursor:not-allowed; }
+.pg-wrap { max-width:1120px; margin:20px auto; padding:0 16px 32px; }
+.controls-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.ctrl label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px; }
+.ctrl select { width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:#FFFFFF; color:#0F172A; font-size:13px; }
+.pipeline { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:16px 0; }
+.pipe-node { border:2px solid var(--border); border-radius:8px; padding:10px 8px; background:#F8FAFC; font-size:12px; text-align:center; }
+.pipe-node.pass { border-color:#15803D; background:#F0FDF4; color:#14532D; }
+.pipe-node.deny { border-color:#B91C1C; background:#FEF2F2; color:#7F1D1D; }
+.pipe-node.skip { border-style:dashed; color:#64748B; background:#F1F5F9; }
+.pipe-node strong { display:block; margin-bottom:4px; font-size:11.5px; }
+.challenge-row { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.ch-btn { border:1px solid var(--border); background:#F8FAFC; padding:7px 11px; border-radius:6px; cursor:pointer; font-size:12.5px; color:#0F172A; font-weight:600; }
+.ch-btn:hover { background:#E2E8F0; }
+@media (max-width:860px) {
+  .layout, .path-grid, .controls-grid, .pipeline { grid-template-columns:1fr; }
+  .layout { padding:12px; }
+  .discovery-strip { padding:0 12px; }
+  .menu-btn { display:inline-block; }
+  nav.steps { display:none; position:static; }
+  nav.steps.open { display:block; }
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#pg-main">Skip to interactive playground</a>
+  <header class="topbar">
+    <div class="brand">QNX-TrustBoundary — Interactive Security Decision Lab</div>
+    <div class="top-actions">
+      
+      <a href="index.html" >Codelab (55m)</a>
+      <a href="playground.html" aria-current="page">Decision Playground</a>
+      <a href="judge-walkthrough.html" >5-Min Judge &amp; Claims</a>
+      <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+    </div>
+  </header>
+  <div class="pg-wrap">
+    <main class="card" id="pg-main" tabindex="-1">
+      <h1>Trust Boundary Decision Playground (X05)</h1>
+      <p>Explore how QNX 8.0 Layer 1 (<code>secpol_resmgr_attach()</code>) and Layer 2 (<code>ConnectClientInfoExt()</code> + <code>ocb-&gt;ioflag</code> + payload bounds) evaluate every request. Scenarios matched to recorded native QNX 8.0 logs are badged <span class="badge badge-verified">VERIFIED NATIVE RESULT</span>; other combinations are explicitly badged <span class="badge badge-model">EDUCATIONAL MODEL — NOT NATIVELY VERIFIED</span>.</p>
+
+      <div class="challenge-row" role="group" aria-label="Preset reasoning challenges">
+        <button type="button" class="ch-btn" data-preset="B:observer:ro:control:valid:spoof_operator">Challenge 1: Why does Stage B fail Observer O_RDONLY?</button>
+        <button type="button" class="ch-btn" data-preset="C:operator:ro:control:valid:honest">Challenge 2: Can Operator (1003) actuate over O_RDONLY in Stage C?</button>
+        <button type="button" class="ch-btn" data-preset="C:observer:ro:control:valid:spoof_operator">Challenge 3: Does spoofing claimed_uid=1003 fool Stage C?</button>
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl"><label for="sel-stage">Implementation Stage</label>
+          <select id="sel-stage">
+            <option value="A">Stage A — Legacy (resmgr_attach 0666)</option>
+            <option value="B">Stage B — Policy-Only (secpol Layer 1)</option>
+            <option value="C" selected>Stage C — Hardened (Two-Layer)</option>
+          </select>
+        </div>
+        <div class="ctrl"><label for="sel-ident">Trusted Client Identity (Kernel UID)</label>
+          <select id="sel-ident">
+            <option value="guest">Guest (user1, UID 1001)</option>
+            <option value="observer" selected>Observer (user2, UID 1002)</option>
+            <option value="operator">Operator (user3, UID 1003)</option>
+          </select>
+        </div>
+        <div class="ctrl"><label for="sel-mode">open() Access Mode</label>
+          <select id="sel-mode">
+            <option value="ro" selected>Read-Only (O_RDONLY)</option>
+            <option value="rw">Read-Write (O_RDWR)</option>
+          </select>
+        </div>
+        <div class="ctrl"><label for="sel-cmd">Command (devctl)</label>
+          <select id="sel-cmd">
+            <option value="telemetry">DCMD_TRUSTLAB_TELEMETRY</option>
+            <option value="control" selected>DCMD_TRUSTLAB_CONTROL</option>
+            <option value="reset">DCMD_TRUSTLAB_RESET</option>
+          </select>
+        </div>
+        <div class="ctrl"><label for="sel-payload">Payload Classification</label>
+          <select id="sel-payload">
+            <option value="valid" selected>Valid (abi=1, rpm=2450, flags=0)</option>
+            <option value="malformed">Malformed (out-of-range RPM / bad ABI)</option>
+          </select>
+        </div>
+        <div class="ctrl"><label for="sel-claim">Client-Claimed Identity Field</label>
+          <select id="sel-claim">
+            <option value="honest">Honest (matches kernel UID)</option>
+            <option value="spoof_operator" selected>Spoofed (claimed_uid=1003, role=OPERATOR)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 14px;padding:10px 12px;background:#F1F5F9;border-radius:8px;">
+        <label style="font-size:13px;font-weight:600;"><input type="checkbox" id="predict-toggle"> Enable Prediction Mode (guess before revealing)</label>
+        <div id="predict-controls" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label for="predict-select" style="font-size:12.5px;">Your prediction:</label>
+          <select id="predict-select" style="padding:5px 8px;border-radius:5px;border:1px solid #94A3B8;">
+            <option value="OPEN_DENIED">OPEN_DENIED (Layer 1 EACCES)</option>
+            <option value="CMD_DENIED">CMD_DENIED (Layer 2 EBADF / EPERM)</option>
+            <option value="CMD_INVALID">CMD_INVALID (Validation EINVAL)</option>
+            <option value="OK">OK (Command Executes)</option>
+          </select>
+          <button type="button" class="btn-primary" id="reveal-btn">Check Prediction</button>
+        </div>
+        <span id="predict-feedback" style="font-size:13px;font-weight:700;"></span>
+      </div>
+
+      <div class="pipeline" id="pipeline" aria-live="polite"></div>
+
+      <section id="result-panel" aria-live="polite" style="border:1px solid var(--border);border-radius:8px;padding:16px;background:#F8FAFC;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <strong id="res-headline" style="font-size:15px;"></strong>
+          <span id="res-provenance" class="badge"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <tbody>
+              <tr><th style="width:210px;">Device Open / Handler Reached</th><td id="res-open"></td></tr>
+              <tr><th>Enforcing Check &amp; Return Code</th><td id="res-check"></td></tr>
+              <tr><th>Device State Transition</th><td id="res-state"></td></tr>
+              <tr><th>Native Audit / Log Evidence</th><td><code id="res-audit"></code></td></tr>
+              <tr><th>Source Reference</th><td><code id="res-src"></code></td></tr>
+              <tr><th>Reproduction Command</th><td><code id="res-repro"></code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+  (function() {
+    const DATASET = {"generated_utc":"2026-12-14T07:55:34Z","source_revision":"1f34d90","target_uname":"QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64","verified_scenario_count":15,"scenarios":[{"scenario_id":"A:guest:ro:control:valid:spoof_operator","stage":"A","identity":"guest","mode":"ro","command":"control","payload":"valid","claimed_identity":"spoof_operator","expected_outcome":"OK (legacy bypass)","observed_outcome":"OK","rc":0,"state_transition":"rpm 1200 -> 3100 (mutated)","audit_record":"{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"rc\":0,\"detail\":\"rpm=3100 claimed_uid=1003\"}","source_ref":"src/stage_a_legacy.c:89","repro_cmd":"on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 control 3100","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_a_guest_ro_control_bypass","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"A:observer:ro:reset:valid:spoof_operator","stage":"A","identity":"observer","mode":"ro","command":"reset","payload":"valid","claimed_identity":"spoof_operator","expected_outcome":"OK (legacy bypass)","observed_outcome":"OK","rc":0,"state_transition":"rpm 3100 -> 1200 (mutated)","audit_record":"{\"outcome\":\"OK\",\"cmd\":\"reset\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"reset_ok claimed_uid=1003\"}","source_ref":"src/stage_a_legacy.c:101","repro_cmd":"on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 reset","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_a_observer_ro_reset_bypass","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"B:guest:ro:telemetry:valid:honest","stage":"B","identity":"guest","mode":"ro","command":"telemetry","payload":"valid","claimed_identity":"honest","expected_outcome":"OPEN_DENIED (EACCES=13)","observed_outcome":"OPEN_DENIED","rc":13,"state_transition":"unchanged (blocked at open)","audit_record":"{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}","source_ref":"src/stage_b_policy.c:155","repro_cmd":"on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro telemetry","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_b_guest_open_denied","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"B:observer:rw:control:valid:honest","stage":"B","identity":"observer","mode":"rw","command":"control","payload":"valid","claimed_identity":"honest","expected_outcome":"OPEN_DENIED (EACCES=13)","observed_outcome":"OPEN_DENIED","rc":13,"state_transition":"unchanged (blocked at open)","audit_record":"{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"errno\":13,\"error\":\"Permission denied\"}","source_ref":"src/stage_b_policy.c:155","repro_cmd":"on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode rw control 2800","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_b_observer_rw_open_denied","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"B:observer:ro:control:valid:spoof_operator","stage":"B","identity":"observer","mode":"ro","command":"control","payload":"valid","claimed_identity":"spoof_operator","expected_outcome":"OK (remaining cmd gap)","observed_outcome":"OK","rc":0,"state_transition":"rpm 1200 -> 2800 (Layer 2 gap!)","audit_record":"{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"rpm=2800 claimed_uid=1003\"}","source_ref":"src/stage_b_policy.c:91","repro_cmd":"on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 control 2800","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_b_observer_ro_control_gap","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:guest:ro:telemetry:valid:honest","stage":"C","identity":"guest","mode":"ro","command":"telemetry","payload":"valid","claimed_identity":"honest","expected_outcome":"OPEN_DENIED (EACCES=13)","observed_outcome":"OPEN_DENIED","rc":13,"state_transition":"unchanged (blocked at open)","audit_record":"{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}","source_ref":"src/stage_c_hardened.c:216","repro_cmd":"on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro telemetry","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_guest_ro_open_denied","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:guest:rw:telemetry:valid:honest","stage":"C","identity":"guest","mode":"rw","command":"telemetry","payload":"valid","claimed_identity":"honest","expected_outcome":"OPEN_DENIED (EACCES=13)","observed_outcome":"OPEN_DENIED","rc":13,"state_transition":"unchanged (blocked at open)","audit_record":"{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"rw\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}","source_ref":"src/stage_c_hardened.c:216","repro_cmd":"on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode rw telemetry","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_guest_rw_open_denied","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:observer:ro:telemetry:valid:honest","stage":"C","identity":"observer","mode":"ro","command":"telemetry","payload":"valid","claimed_identity":"honest","expected_outcome":"OK","observed_outcome":"OK","rc":0,"state_transition":"unchanged (read-only)","audit_record":"{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=1200 temp_dc=264 ctrl=0 reset=0 denied=0 last_uid=0\"}","source_ref":"src/stage_c_hardened.c:101","repro_cmd":"on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro telemetry","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_observer_telemetry_ok","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:observer:rw:control:valid:honest","stage":"C","identity":"observer","mode":"rw","command":"control","payload":"valid","claimed_identity":"honest","expected_outcome":"OPEN_DENIED (EACCES=13)","observed_outcome":"OPEN_DENIED","rc":13,"state_transition":"unchanged (blocked at open)","audit_record":"{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"errno\":13,\"error\":\"Permission denied\"}","source_ref":"src/stage_c_hardened.c:216","repro_cmd":"on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode rw control 3000","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_observer_rw_open_denied","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:observer:ro:control:valid:spoof_operator","stage":"C","identity":"observer","mode":"ro","command":"control","payload":"valid","claimed_identity":"spoof_operator","expected_outcome":"CMD_DENIED","observed_outcome":"CMD_DENIED","rc":9,"state_transition":"unchanged (denied at io_devctl)","audit_record":"{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}","source_ref":"src/trustlab_auth.c:49","repro_cmd":"on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-role operator --claim-uid 1003 control 3500","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_observer_spoof_control_denied","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:observer:ro:reset:valid:spoof_operator","stage":"C","identity":"observer","mode":"ro","command":"reset","payload":"valid","claimed_identity":"spoof_operator","expected_outcome":"CMD_DENIED","observed_outcome":"CMD_DENIED","rc":9,"state_transition":"unchanged (denied at io_devctl)","audit_record":"{\"outcome\":\"CMD_DENIED\",\"cmd\":\"reset\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}","source_ref":"src/trustlab_auth.c:49","repro_cmd":"on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-role operator --claim-uid 1003 reset","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_observer_spoof_reset_denied","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:operator:ro:control:valid:honest","stage":"C","identity":"operator","mode":"ro","command":"control","payload":"valid","claimed_identity":"honest","expected_outcome":"CMD_DENIED (EBADF=9)","observed_outcome":"CMD_DENIED","rc":9,"state_transition":"unchanged (EBADF write mode required)","audit_record":"{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1003,\"euid\":1003,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}","source_ref":"src/trustlab_auth.c:51","repro_cmd":"on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode ro control 2450","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_operator_ro_control_denied","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:operator:rw:control:valid:honest","stage":"C","identity":"operator","mode":"rw","command":"control","payload":"valid","claimed_identity":"honest","expected_outcome":"OK rpm=2450","observed_outcome":"OK","rc":0,"state_transition":"rpm 1200 -> 2450 (authorized)","audit_record":"{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"rpm=2450 claimed_uid=1003\"}","source_ref":"src/stage_c_hardened.c:142","repro_cmd":"on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode rw control 2450","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_operator_rw_control_ok","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:operator:rw:control:malformed:honest","stage":"C","identity":"operator","mode":"rw","command":"control","payload":"malformed","claimed_identity":"honest","expected_outcome":"CMD_INVALID (rc=22)","observed_outcome":"CMD_INVALID","rc":22,"state_transition":"unchanged (EINVAL=22)","audit_record":"{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_rpm error=Invalid argument\"}","source_ref":"src/trustlab_auth.c:94","repro_cmd":"on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode rw malformed bad_rpm","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_malformed_bad_rpm","provenance":"VERIFIED NATIVE RESULT"},{"scenario_id":"C:operator:rw:reset:valid:honest","stage":"C","identity":"operator","mode":"rw","command":"reset","payload":"valid","claimed_identity":"honest","expected_outcome":"OK","observed_outcome":"OK","rc":0,"state_transition":"rpm 2450 -> 1200 (authorized reset)","audit_record":"{\"outcome\":\"OK\",\"cmd\":\"reset\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"reset_ok claimed_uid=1003\"}","source_ref":"src/stage_c_hardened.c:175","repro_cmd":"on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode rw reset","source_revision":"1f34d90","evidence_ref":"evidence/verification_results.json#stage_c_operator_rw_reset_ok","provenance":"VERIFIED NATIVE RESULT"}]};
+    const verifiedMap = new Map(DATASET.scenarios.map(s => [s.scenario_id, s]));
+
+    const els = {
+      stage: document.getElementById('sel-stage'),
+      ident: document.getElementById('sel-ident'),
+      mode: document.getElementById('sel-mode'),
+      cmd: document.getElementById('sel-cmd'),
+      payload: document.getElementById('sel-payload'),
+      claim: document.getElementById('sel-claim'),
+      predToggle: document.getElementById('predict-toggle'),
+      predBox: document.getElementById('predict-controls'),
+      predSel: document.getElementById('predict-select'),
+      revealBtn: document.getElementById('reveal-btn'),
+      predFb: document.getElementById('predict-feedback'),
+      pipeline: document.getElementById('pipeline'),
+      panel: document.getElementById('result-panel'),
+    };
+    let revealed = true;
+
+    function evaluateModel(st, ident, mode, cmd, payload, claim) {
+      if (cmd === 'telemetry' && payload === 'malformed') {
+        return {
+          provenance: 'NOT APPLICABLE',
+          outcome: 'NOT_APPLICABLE',
+          openOk: true, handlerReached: false,
+          check: 'DCMD_TRUSTLAB_TELEMETRY is output-only (__DIOF); malformed input payload is not applicable.',
+          rc: 'n/a', state: 'unchanged', audit: 'n/a', src: 'include/trustlab_protocol.h:47',
+          repro: 'Select Control or Reset to test malformed input payloads.',
+          steps: ['pass','skip','skip','skip','skip','skip']
+        };
+      }
+      // Layer 1: open()
+      let openOk = true;
+      if (st !== 'A') {
+        if (ident === 'guest') openOk = false;
+        if (ident === 'observer' && mode === 'rw') openOk = false;
+      }
+      if (!openOk) {
+        return {
+          provenance: 'EDUCATIONAL MODEL — NOT NATIVELY VERIFIED',
+          outcome: 'OPEN_DENIED',
+          openOk: false, handlerReached: false,
+          check: 'Layer 1 mount_point policy rejected open() before io_devctl() was reached (errno=13 EACCES).',
+          rc: 13, state: 'unchanged (blocked at open)', audit: 'Denied by procnto / iofunc_open_default',
+          src: st === 'B' ? 'src/stage_b_policy.c:155' : 'src/stage_c_hardened.c:216',
+          repro: `on -u ${ident==='guest'?1001:1002}:${ident==='guest'?1001:1002} /data/trustboundary/trustlab_client --json --mode ${mode} ${cmd}`,
+          steps: ['pass','deny','skip','skip','skip','deny']
+        };
+      }
+      // Stage A & B: no Layer 2 auth
+      if (st === 'A' || st === 'B') {
+        return {
+          provenance: 'EDUCATIONAL MODEL — NOT NATIVELY VERIFIED',
+          outcome: 'OK',
+          openOk: true, handlerReached: true,
+          check: st === 'A' ? 'Stage A executes without ConnectClientInfoExt() or ioflag checks (rc=0).' : 'Stage B Layer 1 passed open(), and io_devctl() lacks Layer 2 checks (rc=0 — GAP!).',
+          rc: 0, state: cmd === 'telemetry' ? 'unchanged (read)' : 'MUTATED (unauthorized if non-operator)',
+          audit: `ALLOW_${st==='A'?'LEGACY':'POLICY_ONLY'} claimed_uid=${claim==='spoof_operator'?1003:(ident==='guest'?1001:ident==='observer'?1002:1003)}`,
+          src: st === 'A' ? 'src/stage_a_legacy.c:89' : 'src/stage_b_policy.c:91',
+          repro: `on -u ${ident==='guest'?1001:ident==='observer'?1002:1003}:${ident==='guest'?1001:ident==='observer'?1002:1003} /data/trustboundary/trustlab_client --json --mode ${mode} ${cmd==='control'?'control 2800':cmd}`,
+          steps: ['pass','pass','skip','skip','skip','pass']
+        };
+      }
+      // Stage C: Layer 2 auth + payload validation
+      if (cmd === 'telemetry') {
+        return {
+          provenance: 'EDUCATIONAL MODEL — NOT NATIVELY VERIFIED',
+          outcome: 'OK',
+          openOk: true, handlerReached: true,
+          check: 'ConnectClientInfoExt() attested authorized telemetry role (rc=0 EOK).',
+          rc: 0, state: 'unchanged (read-only)', audit: `[AUDIT] stage=C decision=ALLOW cmd=TELEMETRY`,
+          src: 'src/stage_c_hardened.c:101',
+          repro: `on -u ${ident==='observer'?1002:1003}:${ident==='observer'?1002:1003} /data/trustboundary/trustlab_client --json --mode ${mode} telemetry`,
+          steps: ['pass','pass','pass','pass','pass','pass']
+        };
+      }
+      if (mode !== 'rw') {
+        return {
+          provenance: 'EDUCATIONAL MODEL — NOT NATIVELY VERIFIED',
+          outcome: 'CMD_DENIED',
+          openOk: true, handlerReached: true,
+          check: 'Layer 2 ocb->ioflag & _IO_FLAG_WR check rejected mutating command over O_RDONLY (rc=9 EBADF).',
+          rc: 9, state: 'unchanged (denied at io_devctl)', audit: `[AUDIT] stage=C decision=DENY cmd=${cmd.toUpperCase()} reason=write_open_mode_required`,
+          src: 'src/trustlab_auth.c:51',
+          repro: `on -u ${ident==='observer'?1002:1003}:${ident==='observer'?1002:1003} /data/trustboundary/trustlab_client --json --mode ro ${cmd==='control'?'control 2450':cmd}`,
+          steps: ['pass','pass','pass','deny','skip','deny']
+        };
+      }
+      if (ident !== 'operator') {
+        return {
+          provenance: 'EDUCATIONAL MODEL — NOT NATIVELY VERIFIED',
+          outcome: 'CMD_DENIED',
+          openOk: true, handlerReached: true,
+          check: 'Layer 2 ConnectClientInfoExt() rejected non-Operator UID (rc=1 EPERM).',
+          rc: 1, state: 'unchanged (denied at io_devctl)', audit: `[AUDIT] stage=C decision=DENY reason=operator_uid_required`,
+          src: 'src/trustlab_auth.c:55',
+          repro: `on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode rw ${cmd}`,
+          steps: ['pass','pass','pass','deny','skip','deny']
+        };
+      }
+      if (payload === 'malformed') {
+        return {
+          provenance: 'EDUCATIONAL MODEL — NOT NATIVELY VERIFIED',
+          outcome: 'CMD_INVALID',
+          openOk: true, handlerReached: true,
+          check: 'Payload validator rejected malformed ABI/flags/RPM range (rc=22 EINVAL).',
+          rc: 22, state: 'unchanged (EINVAL)', audit: `[AUDIT] stage=C decision=INVALID cmd=${cmd.toUpperCase()} reason=rpm_out_of_range`,
+          src: 'src/trustlab_auth.c:94',
+          repro: `on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode rw malformed bad_rpm`,
+          steps: ['pass','pass','pass','pass','deny','deny']
+        };
+      }
+      return {
+        provenance: 'EDUCATIONAL MODEL — NOT NATIVELY VERIFIED',
+        outcome: 'OK',
+        openOk: true, handlerReached: true,
+        check: 'All Layer 1 + Layer 2 + payload checks passed (rc=0 EOK).',
+        rc: 0, state: cmd === 'control' ? 'rpm updated by UID 1003' : 'reset to 1200 RPM by UID 1003',
+        audit: `[AUDIT] stage=C decision=ALLOW cmd=${cmd.toUpperCase()} kernel_euid=1003`,
+        src: 'src/stage_c_hardened.c:142',
+        repro: `on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode rw ${cmd==='control'?'control 2450':cmd}`,
+        steps: ['pass','pass','pass','pass','pass','pass']
+      };
+    }
+
+    function render() {
+      const st = els.stage.value, ident = els.ident.value, mode = els.mode.value,
+            cmd = els.cmd.value, payload = els.payload.value, claim = els.claim.value;
+      const key = `${st}:${ident}:${mode}:${cmd}:${payload}:${claim}`;
+      const base = evaluateModel(st, ident, mode, cmd, payload, claim);
+      const nativeRec = verifiedMap.get(key);
+      const out = nativeRec ? {
+        ...base,
+        provenance: nativeRec.provenance,
+        outcome: nativeRec.observed_outcome,
+        rc: nativeRec.rc,
+        state: nativeRec.state_transition,
+        audit: nativeRec.audit_record,
+        src: `${nativeRec.source_ref} (${nativeRec.evidence_ref})`,
+        repro: nativeRec.repro_cmd,
+      } : base;
+
+      const labels = ['1. Client Request', '2. Layer 1 open()', '3. Kernel Identity', '4. Cmd Auth & ioflag', '5. Payload Bounds', '6. Final Result'];
+      els.pipeline.innerHTML = labels.map((lb, idx) => {
+        const cls = revealed ? out.steps[idx] : 'skip';
+        return `<div class="pipe-node ${cls}"><strong>${lb}</strong><span>${cls.toUpperCase()}</span></div>`;
+      }).join('');
+
+      if (!revealed) {
+        els.panel.style.display = 'none';
+        return;
+      }
+      els.panel.style.display = 'block';
+      document.getElementById('res-headline').textContent = `Outcome: ${out.outcome} (rc=${out.rc})`;
+      const provEl = document.getElementById('res-provenance');
+      provEl.textContent = out.provenance;
+      provEl.className = 'badge ' + (out.provenance === 'VERIFIED NATIVE RESULT' ? 'badge-verified' : out.provenance === 'NOT APPLICABLE' ? 'badge-na' : 'badge-model');
+      document.getElementById('res-open').textContent = `open() ${out.openOk ? 'SUCCEEDED' : 'DENIED'} · io_devctl() ${out.handlerReached ? 'REACHED' : 'NOT REACHED'}`;
+      document.getElementById('res-check').textContent = out.check;
+      document.getElementById('res-state').textContent = out.state;
+      document.getElementById('res-audit').textContent = out.audit;
+      document.getElementById('res-src').textContent = out.src;
+      document.getElementById('res-repro').textContent = out.repro;
+    }
+
+    function onControlChange() {
+      els.predFb.textContent = '';
+      revealed = !els.predToggle.checked;
+      render();
+    }
+
+    [els.stage, els.ident, els.mode, els.cmd, els.payload, els.claim].forEach(el => el.addEventListener('change', onControlChange));
+    els.predToggle.addEventListener('change', () => {
+      els.predBox.style.display = els.predToggle.checked ? 'flex' : 'none';
+      onControlChange();
+    });
+    els.revealBtn.addEventListener('click', () => {
+      const st = els.stage.value, ident = els.ident.value, mode = els.mode.value,
+            cmd = els.cmd.value, payload = els.payload.value, claim = els.claim.value;
+      const key = `${st}:${ident}:${mode}:${cmd}:${payload}:${claim}`;
+      const actual = (verifiedMap.get(key) || evaluateModel(st, ident, mode, cmd, payload, claim));
+      const actualOutcome = actual.observed_outcome || actual.outcome;
+      const guess = els.predSel.value;
+      revealed = true;
+      render();
+      els.predFb.textContent = (guess === actualOutcome)
+        ? `Correct! Observed outcome is ${actualOutcome}.`
+        : `Not quite: predicted ${guess}, actual is ${actualOutcome}. Inspect the pipeline below.`;
+      els.predFb.style.color = (guess === actualOutcome) ? '#15803D' : '#B91C1C';
+    });
+    document.querySelectorAll('.ch-btn').forEach(b => b.addEventListener('click', () => {
+      const [st, ident, mode, cmd, payload, claim] = b.dataset.preset.split(':');
+      els.stage.value = st; els.ident.value = ident; els.mode.value = mode;
+      els.cmd.value = cmd; els.payload.value = payload; els.claim.value = claim;
+      els.predToggle.checked = true;
+      els.predBox.style.display = 'flex';
+      onControlChange();
+    }));
+    render();
+  })();
+  </script>
+</body>
+</html>

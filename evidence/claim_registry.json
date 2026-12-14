@@ -1,0 +1,157 @@
+{
+  "generated_utc": "2026-12-14T07:55:34Z",
+  "source_revision": "1f34d90",
+  "total_claims": 15,
+  "claims": [
+    {
+      "id": "C01",
+      "claim": "Genuine QNX 8.0.0 x86_64 execution",
+      "source_code": "scripts/health_check.sh",
+      "evidence_ref": "evidence/02_target_boot_and_ssh.txt",
+      "reproduce_cmd": "./scripts/health_check.sh",
+      "tested_revision": "1f34d90",
+      "limitations": "QEMU/KVM virtual machine, not physical ARM64 board.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C02",
+      "claim": "Legacy Stage A permits unprivileged O_RDONLY control",
+      "source_code": "src/stage_a_legacy.c",
+      "evidence_ref": "evidence/verification_results.json#stage_a_guest_ro_control_bypass",
+      "reproduce_cmd": "python3 tests/run_verification_suite.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Intentional educational vulnerability on mock /dev/trustlab.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C03",
+      "claim": "Mount-point policy enforces owner & ACL via secpol_resmgr_attach()",
+      "source_code": "policies/trustlab.secpol",
+      "evidence_ref": "evidence/verification_results.json#stage_b_acl_ownership",
+      "reproduce_cmd": "python3 tests/run_verification_suite.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Mount-point-only policy (no full system-wide secpolpush).",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C04",
+      "claim": "Policy-only Stage B leaves O_RDONLY -> CONTROL command gap",
+      "source_code": "src/stage_b_policy.c",
+      "evidence_ref": "evidence/verification_results.json#stage_b_observer_ro_control_gap",
+      "reproduce_cmd": "python3 tests/run_verification_suite.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Demonstrates why Layer 1 without Layer 2 is incomplete.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C05",
+      "claim": "Stage C enforces kernel-attested identity via ConnectClientInfoExt()",
+      "source_code": "src/trustlab_auth.c",
+      "evidence_ref": "evidence/mutation_results.json#M1_REMOVE_IDENTITY_CHECK",
+      "reproduce_cmd": "python3 tests/run_security_mutations.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Isolated multi-writer ACL test proves Layer 2 UID enforcement.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C06",
+      "claim": "Stage C rejects spoofed claimed_uid / claimed_role",
+      "source_code": "src/stage_c_hardened.c",
+      "evidence_ref": "evidence/mutation_results.json#M2_TRUST_CLAIMED_UID",
+      "reproduce_cmd": "python3 tests/run_security_mutations.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Observer UID 1002 claiming 1003 denied with EPERM/EBADF.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C07",
+      "claim": "Stage C rejects malformed payloads and unsupported DCMDs",
+      "source_code": "src/trustlab_auth.c",
+      "evidence_ref": "evidence/verification_results.json#stage_c_malformed_bad_rpm",
+      "reproduce_cmd": "python3 tests/run_verification_suite.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Tested 5 malformed/unsupported variants (EINVAL=22, ENOTTY=25).",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C08",
+      "claim": "Stage C fails closed when policy is missing or non-matching",
+      "source_code": "src/stage_c_hardened.c",
+      "evidence_ref": "evidence/verification_results.json#stage_c_missing_policy_fail_closed",
+      "reproduce_cmd": "python3 tests/run_verification_suite.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Exits 3 and detaches /dev/trustlab when perms_set == false.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C09",
+      "claim": "Authorized Operator (1003) & Observer (1002) operations succeed",
+      "source_code": "src/stage_c_hardened.c",
+      "evidence_ref": "evidence/verification_results.json#stage_c_operator_rw_control_ok",
+      "reproduce_cmd": "python3 tests/run_verification_suite.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Verified on mock state (1200 -> 2450 -> 1200 RPM).",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C10",
+      "claim": "Denied & malformed requests preserve mock device state",
+      "source_code": "src/trustlab_state.c",
+      "evidence_ref": "evidence/verification_results.json#stage_c_state_preserved_after_denials_and_malformed",
+      "reproduce_cmd": "python3 tests/run_verification_suite.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Verified rpm=2450, denied=6, last_uid=1003 unchanged.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C11",
+      "claim": "Security mutation testing detects 5/5 regressions",
+      "source_code": "tests/run_security_mutations.py",
+      "evidence_ref": "evidence/mutation_report.md",
+      "reproduce_cmd": "python3 tests/run_security_mutations.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Covers 5 targeted mutations; does not prove absence of all bugs.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C12",
+      "claim": "Reusable template adapts natively to Industrial PLC (/dev/plc_mock)",
+      "source_code": "adaptations/industrial_plc/plc_resmgr.c",
+      "evidence_ref": "evidence/adaptation_industrial_verification.txt",
+      "reproduce_cmd": "./adaptations/industrial_plc/verify_industrial_plc.sh",
+      "tested_revision": "1f34d90",
+      "limitations": "Mock PLC adaptation only; not IEC 61508 certified.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C13",
+      "claim": "Native ClockCycles() overhead measured (CONTROL +10.99%, TELEMETRY stderr sync cost 5.745->1460.888 us)",
+      "source_code": "benchmarks/trustlab_bench.c",
+      "evidence_ref": "evidence/security_overhead_report.md",
+      "reproduce_cmd": "python3 benchmarks/run_benchmark.py",
+      "tested_revision": "1f34d90",
+      "limitations": "QEMU/KVM timing; observed max is not a proven WCET.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C14",
+      "claim": "Clean cold-run reproduces from GitHub clone in 35s",
+      "source_code": "Makefile",
+      "evidence_ref": "FINAL_EXECUTION_REPORT.md",
+      "reproduce_cmd": "git clone ... && make clean all && python3 tests/run_verification_suite.py",
+      "tested_revision": "1f34d90",
+      "limitations": "Requires QNX SDP 8.0 and isolated QEMU target.",
+      "status": "VERIFIED_NATIVE_EVIDENCE"
+    },
+    {
+      "id": "C15",
+      "claim": "Learner validation protocol prepared (human session pending)",
+      "source_code": "validation/LEARNER_PROTOCOL.md",
+      "evidence_ref": "validation/LEARNER_FINDINGS.md",
+      "reproduce_cmd": "See validation/LEARNER_CHECKLIST.md",
+      "tested_revision": "1f34d90",
+      "limitations": "Author-side clean walkthrough completed; external human participant pending.",
+      "status": "PENDING_HUMAN_VALIDATION"
+    }
+  ]
+}

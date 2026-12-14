@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-14T07:05:35Z",
+  "timestamp_utc": "2026-12-14T07:49:35Z",
   "target_uname": "QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
   "compiler": "cc: targets available in /opt/qnx/qnx800/host/linux/x86_64/etc/qcc:\n\t12.2.0,gcc_ntoaarch64le\n\t12.2.0,gcc_ntoaarch64le_gpp\n\t12.2.0,gcc_ntox86_64\t(default)\n\t12.2.0,gcc_ntoaarch64le_cxx\n\t12.2.0,gcc_ntox86_64_gpp\n\t12.2.0,gcc_ntox86_64_cxx",
   "total": 34,
@@ -30,8 +30,8 @@
       "category": "layer1",
       "expected": "0666 0 0",
       "passed": true,
-      "detail": "crw-rw-rw-  1 0 0 0,   1 2026-12-14 07:02 /dev/trustlab",
-      "raw": "crw-rw-rw-  1 0 0 0,   1 2026-12-14 07:02 /dev/trustlab"
+      "detail": "crw-rw-rw-  1 0 0 0,   1 2026-12-14 07:49 /dev/trustlab",
+      "raw": "crw-rw-rw-  1 0 0 0,   1 2026-12-14 07:49 /dev/trustlab"
     },
     {
       "name": "stage_a_guest_ro_control_bypass",
@@ -75,8 +75,8 @@
       "category": "layer1",
       "expected": "1003 1003 and user:user2:r--",
       "passed": true,
-      "detail": "crw-r-----+ 1 1003 1003 0,   1 2026-12-14 07:02 /dev/trustlab | # file: /dev/trustlab | # owner: user3 | # group: user3 | # flags: --- | user::rw- | user:user2:r-- | group::--- | mask::r-- | other::---",
-      "raw": "crw-r-----+ 1 1003 1003 0,   1 2026-12-14 07:02 /dev/trustlab\n# file: /dev/trustlab\n# owner: user3\n# group: user3\n# flags: ---\nuser::rw-\nuser:user2:r--\ngroup::---\nmask::r--\nother::---"
+      "detail": "crw-r-----+ 1 1003 1003 0,   1 2026-12-14 07:49 /dev/trustlab | # file: /dev/trustlab | # owner: user3 | # group: user3 | # flags: --- | user::rw- | user:user2:r-- | group::--- | mask::r-- | other::---",
+      "raw": "crw-r-----+ 1 1003 1003 0,   1 2026-12-14 07:49 /dev/trustlab\n# file: /dev/trustlab\n# owner: user3\n# group: user3\n# flags: ---\nuser::rw-\nuser:user2:r--\ngroup::---\nmask::r--\nother::---"
     },
     {
       "name": "stage_b_guest_open_denied",
@@ -315,6 +315,6 @@
   ],
   "stage_c_audit_log": [
     "STAGE_C_READY path=/dev/trustlab perms_set=true",
-    "[AUDIT] stage=C decision=ALLOW cmd=TELEMETRY pid=6795286 kernel_euid=1002 kernel_egid=1002 ioflag=0x8001 claimed_uid=0 reason=authorized_telemetry_role"
+    "[AUDIT] stage=C decision=ALLOW cmd=TELEMETRY pid=6807574 kernel_euid=1002 kernel_egid=1002 ioflag=0x8001 claimed_uid=0 reason=authorized_telemetry_role"
   ]
 }

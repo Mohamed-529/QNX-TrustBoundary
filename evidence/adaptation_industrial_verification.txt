@@ -1,0 +1,30 @@
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/plc_resmgr -> /data/trustboundary/plc_resmgr
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/plc_client -> /data/trustboundary/plc_client
+Deployed /mnt/c/Users/ADMIN/Downloads/QNX-TrustBoundary/build/plc_policy.bin -> /data/trustboundary/plc_policy.bin
+PLC_ADAPTATION_READY path=/dev/plc_mock perms_set=true
+crw-r-----+ 1 1003 1003 0,   1 2026-12-14 07:53 /dev/plc_mock
+# file: /dev/plc_mock
+# owner: user3
+# group: user3
+# flags: ---
+user::rw-
+user:user2:r--
+group::---
+mask::r--
+other::---
+1. Guest (1001) ro status -> OPEN_DENIED
+PLC_OUTCOME=OPEN_DENIED uid=1001 mode=ro errno=13 (Permission denied)
+2. SCADA Observer (1002) ro status -> OK
+PLC_OUTCOME=OK cmd=status uid=1002 rc=0 valve=25% pressure=410kPa last_uid=0
+3. SCADA Observer (1002) ro valve 80 -> DENIED (EBADF=9)
+PLC_OUTCOME=DENIED cmd=valve uid=1002 mode=ro target=80 rc=9 (Bad file descriptor)
+4. PLC Operator (1003) rw valve 75 -> OK
+PLC_OUTCOME=OK cmd=valve uid=1003 mode=rw target=75 rc=0 (No error)
+5. PLC Operator (1003) rw valve 150 (out-of-range) -> INVALID (EINVAL=22)
+PLC_OUTCOME=INVALID cmd=valve uid=1003 mode=rw target=150 rc=22 (Invalid argument)
+6. SCADA Observer (1002) ro status confirms valve=75% last_uid=1003
+PLC_OUTCOME=OK cmd=status uid=1002 rc=0 valve=75% pressure=600kPa last_uid=1003
+ls: /dev/trustlab*: No such file or directory
+ls: /proc/boot/secpol.bin: No such file or directory
+ls: /data/trustboundary: No such file or directory
+Target artifacts cleaned.

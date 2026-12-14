@@ -6,9 +6,10 @@
 
 [![CI](https://github.com/Mohamed-529/QNX-TrustBoundary/actions/workflows/ci.yml/badge.svg)](https://github.com/Mohamed-529/QNX-TrustBoundary/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-- **Interactive Codelab Website:** https://mohamed-529.github.io/QNX-TrustBoundary/
+- **Interactive Codelab Website (Path A 60s Discovery + Path C 55m Codelab):** https://mohamed-529.github.io/QNX-TrustBoundary/
+- **Interactive Trust Boundary Playground (X05):** https://mohamed-529.github.io/QNX-TrustBoundary/playground.html
 - **5-Minute Judge Walkthrough:** https://mohamed-529.github.io/QNX-TrustBoundary/judge-walkthrough.html
-- **Versioned Release:** https://github.com/Mohamed-529/QNX-TrustBoundary/releases/tag/v1.0.0
+- **Versioned Release:** https://github.com/Mohamed-529/QNX-TrustBoundary/releases/tag/v1.1.0
 - **Official QNX Codelabs PR (Submitted / Open):** https://github.com/qnx/codelabs/pull/152
 
 ## What This Codelab Teaches

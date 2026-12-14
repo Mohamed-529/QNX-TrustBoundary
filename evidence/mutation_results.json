@@ -1,0 +1,121 @@
+{
+  "timestamp_utc": "2026-12-14T07:49:36Z",
+  "total_mutations": 5,
+  "detected": 5,
+  "survived": 0,
+  "original_source_hashes_intact": true,
+  "post_restoration_suite_passed": true,
+  "protected_hashes": {
+    "src/stage_c_hardened.c": "7c70cb9ccb817991b45cf4b2be9b1aa6e7352ef8b2516f2f7cfe83eb69196c90",
+    "src/trustlab_auth.c": "52578d8032a78ef3cae240a3ea3f5029ec61d22e4a0187664c9fec5e06ac1be4",
+    "src/trustlab_state.c": "38c6bb500ee27207cee5d22c4f13e0c2fb1ac82c5a0ec9056cfd87a2f793d80b",
+    "include/trustlab_protocol.h": "c4475cd97080b71c0855187675d8b413a6aa5cad3fbcb7e96e74a08d712e224d"
+  },
+  "mutations": [
+    {
+      "id": "M1_REMOVE_IDENTITY_CHECK",
+      "title": "Remove trusted identity enforcement for CONTROL/RESET",
+      "mutated_file": "src/trustlab_auth.c",
+      "baseline_expected": {
+        "outcome": "CMD_DENIED",
+        "rc": 1
+      },
+      "baseline_observed": {
+        "outcome": "CMD_DENIED",
+        "rc": 1,
+        "raw": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"rc\":1,\"detail\":\"error=Operation not permitted\"}"
+      },
+      "mutant_observed": {
+        "outcome": "OK",
+        "rc": 0,
+        "raw": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"rpm=3300 claimed_uid=1002\"}"
+      },
+      "detected": true,
+      "notes": "Uses isolated multi-writer ACL policy (u:1002:rw on /dev/trustlab_mut) so Layer 1 does not mask Layer 2 UID enforcement."
+    },
+    {
+      "id": "M2_TRUST_CLAIMED_UID",
+      "title": "Replace kernel-attested euid with client-supplied claimed_uid",
+      "mutated_file": "src/stage_c_hardened.c",
+      "baseline_expected": {
+        "outcome": "CMD_DENIED",
+        "rc": 1
+      },
+      "baseline_observed": {
+        "outcome": "CMD_DENIED",
+        "rc": 1,
+        "raw": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"rc\":1,\"detail\":\"error=Operation not permitted\"}"
+      },
+      "mutant_observed": {
+        "outcome": "OK",
+        "rc": 0,
+        "raw": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"rpm=3400 claimed_uid=1003\"}"
+      },
+      "detected": true,
+      "notes": "Observer (1002) opens /dev/trustlab_mut O_RDWR and spoofs claimed_uid=1003; hardened Stage C rejects with EPERM (1), mutant accepts."
+    },
+    {
+      "id": "M3_DISABLE_PAYLOAD_VALIDATION",
+      "title": "Disable control payload bounds/ABI/RPM validation",
+      "mutated_file": "src/trustlab_auth.c",
+      "baseline_expected": {
+        "outcome": "CMD_INVALID",
+        "rc": 22
+      },
+      "baseline_observed": {
+        "outcome": "CMD_INVALID",
+        "rc": 22,
+        "raw": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_rpm error=Invalid argument\"}"
+      },
+      "mutant_observed": {
+        "outcome": "OK",
+        "rc": 0,
+        "raw": "{\"outcome\":\"OK\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"kind=bad_rpm error=No error\"}"
+      },
+      "detected": true,
+      "notes": "Operator (1003) sends target_rpm=99999; hardened Stage C rejects with EINVAL (22), mutant accepts."
+    },
+    {
+      "id": "M4_DISABLE_FAIL_CLOSED_POLICY",
+      "title": "Disable fail-closed policy enforcement when policy is absent",
+      "mutated_file": "src/stage_c_hardened.c",
+      "baseline_expected": {
+        "outcome": "FATAL",
+        "rc": 3
+      },
+      "baseline_observed": {
+        "outcome": "FATAL",
+        "rc": 3,
+        "raw": "[AUDIT] stage=C decision=FATAL path=/dev/trustlab perms_set=false reason=security_policy_missing_or_nonmatching | ls: /dev/trustlab: No such file or directory"
+      },
+      "mutant_observed": {
+        "outcome": "STAGE_C_READY",
+        "rc": 0,
+        "raw": "STAGE_C_READY path=/dev/trustlab perms_set=false | crw-------  1 root root 0,   1 2026-12-14 07:48 /dev/trustlab"
+      },
+      "detected": true,
+      "notes": "With /proc/boot/secpol.bin removed, hardened Stage C exits fatal (no /dev/trustlab); mutant attaches /dev/trustlab with perms_set=false."
+    },
+    {
+      "id": "M5_DISABLE_IOFLAG_CHECK",
+      "title": "Disable command open-mode (ocb->ioflag & _IO_FLAG_WR) validation",
+      "mutated_file": "src/trustlab_auth.c",
+      "baseline_expected": {
+        "outcome": "CMD_DENIED",
+        "rc": 9
+      },
+      "baseline_observed": {
+        "outcome": "CMD_DENIED",
+        "rc": 9,
+        "raw": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1003,\"euid\":1003,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}"
+      },
+      "mutant_observed": {
+        "outcome": "OK",
+        "rc": 0,
+        "raw": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"rpm=2600 claimed_uid=1003\"}"
+      },
+      "detected": true,
+      "notes": "Operator (1003) sends CONTROL over O_RDONLY fd; hardened Stage C rejects with EBADF (9), mutant accepts."
+    }
+  ]
+}

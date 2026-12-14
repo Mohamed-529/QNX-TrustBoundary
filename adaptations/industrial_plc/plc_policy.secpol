@@ -1,0 +1,2 @@
+# Mount-point-only security policy for Industrial PLC mock adaptation (/dev/plc_mock)
+mount_point 1003:1003 { rw------- u:1002:r } /dev/plc_mock;

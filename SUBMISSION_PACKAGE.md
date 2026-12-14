@@ -8,9 +8,10 @@
 - **Short Description (Devpost Tagline / Summary):**
   Learn how to migrate an overly permissive QNX 8.0 resource manager to a two-layer least-privilege architecture using `secpol_resmgr_attach()`, mount-point security policy, and kernel-attested `ConnectClientInfoExt()` command authorization.
 - **Public Tutorial URL (Codelab Website):** https://mohamed-529.github.io/QNX-TrustBoundary/
-- **5-Minute Judge Walkthrough URL:** https://mohamed-529.github.io/QNX-TrustBoundary/judge-walkthrough.html
+- **Interactive Trust Boundary Playground URL:** https://mohamed-529.github.io/QNX-TrustBoundary/playground.html
+- **5-Minute Judge Walkthrough & Claim Registry URL:** https://mohamed-529.github.io/QNX-TrustBoundary/judge-walkthrough.html
 - **Public Source Repository URL:** https://github.com/Mohamed-529/QNX-TrustBoundary
-- **Versioned Release URL:** https://github.com/Mohamed-529/QNX-TrustBoundary/releases/tag/v1.0.0
+- **Versioned Release URL:** https://github.com/Mohamed-529/QNX-TrustBoundary/releases/tag/v1.1.0
 - **Official `qnx/codelabs` Contribution PR:** https://github.com/qnx/codelabs/pull/152 *(Status: Open / Submitted — awaiting upstream maintainer review)*
 
 ## 2. Full Submission Description

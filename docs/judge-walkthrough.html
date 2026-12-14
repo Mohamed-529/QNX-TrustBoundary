@@ -3,27 +3,40 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>5-Minute Judge Walkthrough — QNX-TrustBoundary</title>
+  <title>5-Minute Judge Walkthrough &amp; Claim Registry — QNX-TrustBoundary</title>
   <style>
-:root { --bg:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --accent:#0F766E; --accent-dark:#115E59; --code-bg:#0F172A; --code-ink:#F8FAFC; }
+:root { --bg:#F8FAFC; --panel:#FFFFFF; --ink:#0F172A; --muted:#475569; --border:#CBD5E1; --accent:#0F766E; --accent-dark:#115E59; --code-bg:#0F172A; --code-ink:#F8FAFC; --ok:#15803D; --warn:#B45309; --bad:#B91C1C; }
 * { box-sizing:border-box; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; transition:none !important; } }
 body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); line-height:1.6; }
 a { color:#0369A1; }
-a:focus-visible, button:focus-visible { outline:3px solid #0284C7; outline-offset:2px; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid #0284C7; outline-offset:2px; }
 .skip-link { position:absolute; left:-9999px; top:0; background:#0F172A; color:#FFF; padding:8px 12px; z-index:100; }
 .skip-link:focus { left:8px; top:8px; }
 header.topbar { background:#0F172A; color:#F8FAFC; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-.brand { font-weight:700; font-size:16px; }
-.top-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.brand { font-weight:700; font-size:15px; }
+.top-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .top-actions a, .menu-btn { color:#F8FAFC; text-decoration:none; border:1px solid #334155; padding:6px 10px; border-radius:6px; font-size:13px; background:#1E293B; cursor:pointer; }
+.top-actions a[aria-current="page"] { background:#0F766E; border-color:#14B8A6; font-weight:700; }
 .menu-btn { display:none; }
-.layout { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:300px 1fr; gap:20px; padding:20px; }
+.discovery-strip { max-width:1220px; margin:16px auto 0; padding:0 20px; }
+.discovery-card { background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+.path-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.path-box { border:1px solid var(--border); border-radius:8px; padding:12px; background:#F8FAFC; }
+.path-box h2 { margin:0 0 6px; font-size:14px; color:#0F172A; }
+.path-box p { margin:0 0 8px; font-size:12.5px; color:var(--muted); }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; font-family:ui-monospace,monospace; }
+.badge-verified { background:#DCFCE7; color:#14532D; border:1px solid #86EFAC; }
+.badge-model { background:#FEF3C7; color:#78350F; border:1px solid #FCD34D; }
+.badge-na { background:#E2E8F0; color:#334155; border:1px solid #CBD5E1; }
+.badge-bad { background:#FEE2E2; color:#7F1D1D; border:1px solid #FCA5A5; }
+.layout { max-width:1220px; margin:0 auto; display:grid; grid-template-columns:300px 1fr; gap:20px; padding:16px 20px 24px; }
 nav.steps { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; height:fit-content; position:sticky; top:16px; }
 .step-btn { width:100%; text-align:left; background:transparent; border:1px solid transparent; border-radius:8px; padding:10px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-size:13px; color:var(--ink); margin-bottom:4px; }
 .step-btn:hover { background:#F1F5F9; }
 .step-btn[aria-current="step"] { background:#CCFBF1; border-color:var(--accent); font-weight:700; color:#134E4A; }
-main.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:28px; min-width:0; }
-.progress-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:13px; color:var(--muted); }
+main.card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:26px; min-width:0; }
+.progress-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; font-size:13px; color:var(--muted); flex-wrap:wrap; }
 progress { width:100%; height:8px; accent-color:var(--accent); margin-bottom:18px; }
 .step-pane { display:none; }
 .step-pane.active { display:block; }
@@ -39,30 +52,52 @@ figure.diagram img { max-width:100%; height:auto; }
 figure.diagram figcaption { margin-top:8px; font-size:12px; color:var(--muted); }
 .table-wrap { overflow-x:auto; margin:14px 0; }
 table { width:100%; border-collapse:collapse; font-size:13px; }
-th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; }
+th, td { border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top; }
 th { background:#F1F5F9; }
 .pager { display:flex; justify-content:space-between; margin-top:26px; padding-top:16px; border-top:1px solid var(--border); }
-.pager button { background:var(--accent); color:#FFFFFF; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; }
+.pager button, .btn-primary { background:var(--accent); color:#FFFFFF; border:none; padding:9px 16px; border-radius:6px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; font-size:13px; }
 .pager button[disabled] { background:#94A3B8; cursor:not-allowed; }
+.pg-wrap { max-width:1120px; margin:20px auto; padding:0 16px 32px; }
+.controls-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.ctrl label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:4px; }
+.ctrl select { width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:#FFFFFF; color:#0F172A; font-size:13px; }
+.pipeline { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:16px 0; }
+.pipe-node { border:2px solid var(--border); border-radius:8px; padding:10px 8px; background:#F8FAFC; font-size:12px; text-align:center; }
+.pipe-node.pass { border-color:#15803D; background:#F0FDF4; color:#14532D; }
+.pipe-node.deny { border-color:#B91C1C; background:#FEF2F2; color:#7F1D1D; }
+.pipe-node.skip { border-style:dashed; color:#64748B; background:#F1F5F9; }
+.pipe-node strong { display:block; margin-bottom:4px; font-size:11.5px; }
+.challenge-row { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.ch-btn { border:1px solid var(--border); background:#F8FAFC; padding:7px 11px; border-radius:6px; cursor:pointer; font-size:12.5px; color:#0F172A; font-weight:600; }
+.ch-btn:hover { background:#E2E8F0; }
 @media (max-width:860px) {
-  .layout { grid-template-columns:1fr; padding:12px; }
+  .layout, .path-grid, .controls-grid, .pipeline { grid-template-columns:1fr; }
+  .layout { padding:12px; }
+  .discovery-strip { padding:0 12px; }
   .menu-btn { display:inline-block; }
   nav.steps { display:none; position:static; }
   nav.steps.open { display:block; }
 }
- .judge-wrap { max-width:960px; margin:20px auto; padding:0 16px; }</style>
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#judge-main">Skip to walkthrough</a>
+  <a class="skip-link" href="#judge-main">Skip to judge walkthrough</a>
   <header class="topbar">
-    <div class="brand">QNX-TrustBoundary — 5-Minute Judge Walkthrough</div>
+    <div class="brand">QNX-TrustBoundary — 5-Minute Judge Walkthrough &amp; Evidence Registry</div>
     <div class="top-actions">
-      <a href="index.html">Back to Full Codelab</a>
+      
+      <a href="index.html" >Codelab (55m)</a>
+      <a href="playground.html" >Decision Playground</a>
+      <a href="judge-walkthrough.html" aria-current="page">5-Min Judge &amp; Claims</a>
       <a href="https://github.com/Mohamed-529/QNX-TrustBoundary" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
     </div>
   </header>
-  <div class="judge-wrap">
+  <div class="pg-wrap">
     <main class="card" id="judge-main" tabindex="-1">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+        <span class="badge badge-verified">RECORDED NATIVE QNX 8.0.0 EVIDENCE · NO SDK REQUIRED TO INSPECT</span>
+        <a class="btn-primary" href="downloads/qnx-trustboundary-evidence-bundle.tar.gz" download>Download Sanitized Evidence Bundle (.tar.gz)</a>
+      </div>
       <h1>Five-Minute Judge Walkthrough — The Invisible Trust Boundary</h1>
 <blockquote><p><strong>Important:</strong> All QNX 8.0 terminal outputs, audit logs, and test counts shown in this walkthrough are <strong>recorded evidence</strong> from genuine native QNX 8.0.0 (<code>x86_64</code> QEMU/KVM) execution (<code>evidence/verification_results.json</code>), so judges can evaluate the complete engineering depth without installing QNX SDP 8.0.</p></blockquote>
 <h2>1. The Problem (30 seconds)</h2>
@@ -80,6 +115,25 @@ th { background:#F1F5F9; }
 source /opt/qnx/qnx800/qnxsdp-env.sh &amp;&amp; make clean all
 python3 tests/run_verification_suite.py
 ./scripts/reset_target.sh</code></pre></div>
+      <hr>
+      <h2>Mutation-Proven Security (X06 — 5/5 Detected on QNX 8.0)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Injected Fault</th><th>Hardened Stage C</th><th>Mutant Behavior</th><th>Status</th></tr></thead>
+          <tbody><tr><td><code>M1_REMOVE_IDENTITY_CHECK</code></td><td>Remove trusted identity enforcement for CONTROL/RESET</td><td><code>CMD_DENIED (rc=1)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr><tr><td><code>M2_TRUST_CLAIMED_UID</code></td><td>Replace kernel-attested euid with client-supplied claimed_uid</td><td><code>CMD_DENIED (rc=1)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr><tr><td><code>M3_DISABLE_PAYLOAD_VALIDATION</code></td><td>Disable control payload bounds/ABI/RPM validation</td><td><code>CMD_INVALID (rc=22)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr><tr><td><code>M4_DISABLE_FAIL_CLOSED_POLICY</code></td><td>Disable fail-closed policy enforcement when policy is absent</td><td><code>FATAL (rc=3)</code></td><td><code>STAGE_C_READY (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr><tr><td><code>M5_DISABLE_IOFLAG_CHECK</code></td><td>Disable command open-mode (ocb-&gt;ioflag &amp; _IO_FLAG_WR) validation</td><td><code>CMD_DENIED (rc=9)</code></td><td><code>OK (rc=0)</code></td><td><span class='badge badge-verified'>DETECTED</span></td></tr></tbody>
+        </table>
+      </div>
+      <h2>Native Security Overhead Benchmark (X09 — ClockCycles() on QNX 8.0 QEMU/KVM)</h2>
+      <p>Observed P50 across 3 alternating trials (N=600 per stage/op): <code>DCMD_CONTROL</code> went from <strong>1568.0 us</strong> (Stage A) to <strong>1740.3 us</strong> (Stage C, +10.99%). <code>DCMD_TELEMETRY</code> went from <strong>5.7 us</strong> (Stage A) to <strong>1460.9 us</strong> (Stage C) because Stage C logged synchronous <code>fprintf(stderr)+fflush()</code> on every read—an empirical real-time lesson to keep synchronous audit I/O off high-frequency telemetry paths.</p>
+      <figure class="diagram"><img src="assets/07-security-overhead-chart.svg" alt="QNX 8.0 Security Enforcement Latency Comparison across Stages A, B, and C" loading="lazy"><figcaption>Native ClockCycles() P50 bars and P95 cap markers (QEMU/KVM — observed max is not proven WCET).</figcaption></figure>
+      <hr>
+      <h2>Claim &rarr; Evidence &rarr; Reproduce Registry (X10 — 15 Claims)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Claim &amp; Status</th><th>Source &amp; Recorded Evidence</th><th>Reproduction Command</th><th>Known Limitations</th></tr></thead>
+          <tbody><tr><td><code>C01</code></td><td>Genuine QNX 8.0.0 x86_64 execution<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>scripts/health_check.sh</code><br><code>evidence/02_target_boot_and_ssh.txt</code></td><td><code>./scripts/health_check.sh</code></td><td>QEMU/KVM virtual machine, not physical ARM64 board.</td></tr><tr><td><code>C02</code></td><td>Legacy Stage A permits unprivileged O_RDONLY control<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_a_legacy.c</code><br><code>evidence/verification_results.json#stage_a_guest_ro_control_bypass</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Intentional educational vulnerability on mock /dev/trustlab.</td></tr><tr><td><code>C03</code></td><td>Mount-point policy enforces owner &amp; ACL via secpol_resmgr_attach()<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>policies/trustlab.secpol</code><br><code>evidence/verification_results.json#stage_b_acl_ownership</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Mount-point-only policy (no full system-wide secpolpush).</td></tr><tr><td><code>C04</code></td><td>Policy-only Stage B leaves O_RDONLY -&gt; CONTROL command gap<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_b_policy.c</code><br><code>evidence/verification_results.json#stage_b_observer_ro_control_gap</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Demonstrates why Layer 1 without Layer 2 is incomplete.</td></tr><tr><td><code>C05</code></td><td>Stage C enforces kernel-attested identity via ConnectClientInfoExt()<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_auth.c</code><br><code>evidence/mutation_results.json#M1_REMOVE_IDENTITY_CHECK</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Isolated multi-writer ACL test proves Layer 2 UID enforcement.</td></tr><tr><td><code>C06</code></td><td>Stage C rejects spoofed claimed_uid / claimed_role<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/mutation_results.json#M2_TRUST_CLAIMED_UID</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Observer UID 1002 claiming 1003 denied with EPERM/EBADF.</td></tr><tr><td><code>C07</code></td><td>Stage C rejects malformed payloads and unsupported DCMDs<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_auth.c</code><br><code>evidence/verification_results.json#stage_c_malformed_bad_rpm</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Tested 5 malformed/unsupported variants (EINVAL=22, ENOTTY=25).</td></tr><tr><td><code>C08</code></td><td>Stage C fails closed when policy is missing or non-matching<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/verification_results.json#stage_c_missing_policy_fail_closed</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Exits 3 and detaches /dev/trustlab when perms_set == false.</td></tr><tr><td><code>C09</code></td><td>Authorized Operator (1003) &amp; Observer (1002) operations succeed<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/stage_c_hardened.c</code><br><code>evidence/verification_results.json#stage_c_operator_rw_control_ok</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Verified on mock state (1200 -&gt; 2450 -&gt; 1200 RPM).</td></tr><tr><td><code>C10</code></td><td>Denied &amp; malformed requests preserve mock device state<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>src/trustlab_state.c</code><br><code>evidence/verification_results.json#stage_c_state_preserved_after_denials_and_malformed</code></td><td><code>python3 tests/run_verification_suite.py</code></td><td>Verified rpm=2450, denied=6, last_uid=1003 unchanged.</td></tr><tr><td><code>C11</code></td><td>Security mutation testing detects 5/5 regressions<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>tests/run_security_mutations.py</code><br><code>evidence/mutation_report.md</code></td><td><code>python3 tests/run_security_mutations.py</code></td><td>Covers 5 targeted mutations; does not prove absence of all bugs.</td></tr><tr><td><code>C12</code></td><td>Reusable template adapts natively to Industrial PLC (/dev/plc_mock)<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>adaptations/industrial_plc/plc_resmgr.c</code><br><code>evidence/adaptation_industrial_verification.txt</code></td><td><code>./adaptations/industrial_plc/verify_industrial_plc.sh</code></td><td>Mock PLC adaptation only; not IEC 61508 certified.</td></tr><tr><td><code>C13</code></td><td>Native ClockCycles() overhead measured (CONTROL +10.99%, TELEMETRY stderr sync cost 5.745-&gt;1460.888 us)<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>benchmarks/trustlab_bench.c</code><br><code>evidence/security_overhead_report.md</code></td><td><code>python3 benchmarks/run_benchmark.py</code></td><td>QEMU/KVM timing; observed max is not a proven WCET.</td></tr><tr><td><code>C14</code></td><td>Clean cold-run reproduces from GitHub clone in 35s<br><span class='badge badge-verified'>VERIFIED_NATIVE_EVIDENCE</span></td><td><code>Makefile</code><br><code>FINAL_EXECUTION_REPORT.md</code></td><td><code>git clone ... &amp;&amp; make clean all &amp;&amp; python3 tests/run_verification_suite.py</code></td><td>Requires QNX SDP 8.0 and isolated QEMU target.</td></tr><tr><td><code>C15</code></td><td>Learner validation protocol prepared (human session pending)<br><span class='badge badge-model'>PENDING_HUMAN_VALIDATION</span></td><td><code>validation/LEARNER_PROTOCOL.md</code><br><code>validation/LEARNER_FINDINGS.md</code></td><td><code>See validation/LEARNER_CHECKLIST.md</code></td><td>Author-side clean walkthrough completed; external human participant pending.</td></tr></tbody>
+        </table>
+      </div>
     </main>
   </div>
 </body>
