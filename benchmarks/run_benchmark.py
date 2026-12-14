@@ -83,7 +83,7 @@ def main() -> int:
 
     # Save raw CSV and JSON
     with (EVIDENCE_DIR / "benchmark_samples.csv").open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["stage", "trial", "op", "sample_idx", "us", "cycles"])
+        w = csv.DictWriter(f, fieldnames=["stage", "trial", "op", "sample_idx", "us", "cycles"], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
 

@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-14T07:55:34Z",
-  "source_revision": "1f34d90",
+  "generated_utc": "2026-12-14T07:58:12Z",
+  "source_revision": "af3449c",
   "target_uname": "QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
   "verified_scenario_count": 15,
   "scenarios": [
@@ -19,7 +19,7 @@
       "audit_record": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"rc\":0,\"detail\":\"rpm=3100 claimed_uid=1003\"}",
       "source_ref": "src/stage_a_legacy.c:89",
       "repro_cmd": "on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 control 3100",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_a_guest_ro_control_bypass",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -38,7 +38,7 @@
       "audit_record": "{\"outcome\":\"OK\",\"cmd\":\"reset\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"reset_ok claimed_uid=1003\"}",
       "source_ref": "src/stage_a_legacy.c:101",
       "repro_cmd": "on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 reset",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_a_observer_ro_reset_bypass",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -57,7 +57,7 @@
       "audit_record": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}",
       "source_ref": "src/stage_b_policy.c:155",
       "repro_cmd": "on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro telemetry",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_b_guest_open_denied",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -76,7 +76,7 @@
       "audit_record": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"errno\":13,\"error\":\"Permission denied\"}",
       "source_ref": "src/stage_b_policy.c:155",
       "repro_cmd": "on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode rw control 2800",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_b_observer_rw_open_denied",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -95,7 +95,7 @@
       "audit_record": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"rpm=2800 claimed_uid=1003\"}",
       "source_ref": "src/stage_b_policy.c:91",
       "repro_cmd": "on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-uid 1003 control 2800",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_b_observer_ro_control_gap",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -114,7 +114,7 @@
       "audit_record": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}",
       "source_ref": "src/stage_c_hardened.c:216",
       "repro_cmd": "on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode ro telemetry",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_guest_ro_open_denied",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -133,7 +133,7 @@
       "audit_record": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"telemetry\",\"mode\":\"rw\",\"ruid\":1001,\"euid\":1001,\"errno\":13,\"error\":\"Permission denied\"}",
       "source_ref": "src/stage_c_hardened.c:216",
       "repro_cmd": "on -u 1001:1001 /data/trustboundary/trustlab_client --json --mode rw telemetry",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_guest_rw_open_denied",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -152,7 +152,7 @@
       "audit_record": "{\"outcome\":\"OK\",\"cmd\":\"telemetry\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":0,\"detail\":\"stage=3 rpm=1200 temp_dc=264 ctrl=0 reset=0 denied=0 last_uid=0\"}",
       "source_ref": "src/stage_c_hardened.c:101",
       "repro_cmd": "on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro telemetry",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_observer_telemetry_ok",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -171,7 +171,7 @@
       "audit_record": "{\"outcome\":\"OPEN_DENIED\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1002,\"euid\":1002,\"errno\":13,\"error\":\"Permission denied\"}",
       "source_ref": "src/stage_c_hardened.c:216",
       "repro_cmd": "on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode rw control 3000",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_observer_rw_open_denied",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -190,7 +190,7 @@
       "audit_record": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}",
       "source_ref": "src/trustlab_auth.c:49",
       "repro_cmd": "on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-role operator --claim-uid 1003 control 3500",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_observer_spoof_control_denied",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -209,7 +209,7 @@
       "audit_record": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"reset\",\"mode\":\"ro\",\"ruid\":1002,\"euid\":1002,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}",
       "source_ref": "src/trustlab_auth.c:49",
       "repro_cmd": "on -u 1002:1002 /data/trustboundary/trustlab_client --json --mode ro --claim-role operator --claim-uid 1003 reset",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_observer_spoof_reset_denied",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -228,7 +228,7 @@
       "audit_record": "{\"outcome\":\"CMD_DENIED\",\"cmd\":\"control\",\"mode\":\"ro\",\"ruid\":1003,\"euid\":1003,\"rc\":9,\"detail\":\"error=Bad file descriptor\"}",
       "source_ref": "src/trustlab_auth.c:51",
       "repro_cmd": "on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode ro control 2450",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_operator_ro_control_denied",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -247,7 +247,7 @@
       "audit_record": "{\"outcome\":\"OK\",\"cmd\":\"control\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"rpm=2450 claimed_uid=1003\"}",
       "source_ref": "src/stage_c_hardened.c:142",
       "repro_cmd": "on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode rw control 2450",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_operator_rw_control_ok",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -266,7 +266,7 @@
       "audit_record": "{\"outcome\":\"CMD_INVALID\",\"cmd\":\"malformed\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":22,\"detail\":\"kind=bad_rpm error=Invalid argument\"}",
       "source_ref": "src/trustlab_auth.c:94",
       "repro_cmd": "on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode rw malformed bad_rpm",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_malformed_bad_rpm",
       "provenance": "VERIFIED NATIVE RESULT"
     },
@@ -285,7 +285,7 @@
       "audit_record": "{\"outcome\":\"OK\",\"cmd\":\"reset\",\"mode\":\"rw\",\"ruid\":1003,\"euid\":1003,\"rc\":0,\"detail\":\"reset_ok claimed_uid=1003\"}",
       "source_ref": "src/stage_c_hardened.c:175",
       "repro_cmd": "on -u 1003:1003 /data/trustboundary/trustlab_client --json --mode rw reset",
-      "source_revision": "1f34d90",
+      "source_revision": "af3449c",
       "evidence_ref": "evidence/verification_results.json#stage_c_operator_rw_reset_ok",
       "provenance": "VERIFIED NATIVE RESULT"
     }
