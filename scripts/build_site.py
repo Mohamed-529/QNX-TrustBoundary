@@ -30,7 +30,7 @@ def parse_codelab(md_text: str) -> tuple[dict[str, str], str, list[dict]]:
     steps: list[dict] = []
     current: dict | None = None
     for line in lines[idx:]:
-        if line.startswith("# ") and title == meta.get("title", "QNX Codelab"):
+        if not steps and current is None and line.startswith("# "):
             title = line[2:].strip()
             continue
         if line.startswith("## "):
