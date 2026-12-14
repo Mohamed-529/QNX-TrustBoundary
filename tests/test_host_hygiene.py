@@ -76,6 +76,19 @@ class TestHostHygiene(unittest.TestCase):
                 self.assertEqual(lic_re.findall(t), [], f"License key pattern in {p}")
                 self.assertEqual(sec_re.findall(t), [], f"Secret pattern in {p}")
 
+    def test_evidence_manifest_sha256_valid(self) -> None:
+        import hashlib
+        manifest = ROOT / "evidence" / "MANIFEST.sha256"
+        self.assertTrue(manifest.exists())
+        lines = [ln.strip() for ln in manifest.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self.assertGreaterEqual(len(lines), 15)
+        for ln in lines:
+            expected_hash, rel_path = ln.split("  ", 1)
+            target = ROOT / rel_path
+            self.assertTrue(target.exists(), f"Missing manifest file: {rel_path}")
+            actual_hash = hashlib.sha256(target.read_bytes()).hexdigest()
+            self.assertEqual(actual_hash, expected_hash, f"Hash mismatch for {rel_path}")
+
 
 if __name__ == "__main__":
     unittest.main()

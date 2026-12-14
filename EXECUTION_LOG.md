@@ -24,3 +24,12 @@ Isolated Target: `QNX noname 8.0.0 x86pc x86_64` at `127.0.0.1:2223` (`QEMU_PID=
 - Compiled all 6 binaries + 2 policies (`policies/trustlab.secpol`, `policies/nonmatching.secpol`) with `-std=c11 -Wall -Wextra -Werror -Wpedantic -Wformat=2 -Wshadow -Wpointer-arith -Wstrict-prototypes -Wmissing-prototypes -O2` -> **0 warnings**.
 - Discovered and handled QNX `libc` `devctl()` translation of server `ENOSYS` -> `ENOTTY` (`errno=25`) in `trustlab_client.c`.
 - Executed `tests/run_verification_suite.py` on live `127.0.0.1:2223`: **34/34 PASSED** (`evidence/verification_results.json`, `evidence/verification_report.md`, `evidence/junit.xml`, `evidence/MANIFEST.sha256`).
+
+## Phases 4–6 — Codelab, Publication, Cold-Run, PR & Release (2026-12-14T07:17:44Z)
+- Verified learner challenge (`challenge/solution/verify_challenge.sh`): **6/6 PASSED** (`evidence/challenge_verification.txt`).
+- Validated canonical codelab Markdown with official Google `claat` v2.2.6 (`ok qnx-invisible-trust-boundary`, 55 min).
+- Published public repository `https://github.com/Mohamed-529/QNX-TrustBoundary` and GitHub Pages `https://mohamed-529.github.io/QNX-TrustBoundary/`.
+- Cold-run in `/tmp/coldrun-trustboundary` caught missing `+x` script modes -> fixed in `dd4430b`, re-ran cold-run in `35s` (`34/34` native + `6/6` challenge + `6/6` host + cleanup).
+- Browser check (`1440×900` & `390×844`) caught title parse bug in `scripts/build_site.py` -> fixed in `c88e0ce`.
+- Submitted scoped PR `https://github.com/qnx/codelabs/pull/152` (cleaned `100644` file modes).
+- Finalized `SUBMISSION_PACKAGE.md`, `FINAL_EXECUTION_REPORT.md`, `evidence/MANIFEST.sha256`, and `v1.0.0` release.

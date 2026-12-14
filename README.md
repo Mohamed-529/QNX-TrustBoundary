@@ -8,6 +8,8 @@
 
 - **Interactive Codelab Website:** https://mohamed-529.github.io/QNX-TrustBoundary/
 - **5-Minute Judge Walkthrough:** https://mohamed-529.github.io/QNX-TrustBoundary/judge-walkthrough.html
+- **Versioned Release:** https://github.com/Mohamed-529/QNX-TrustBoundary/releases/tag/v1.0.0
+- **Official QNX Codelabs PR (Submitted / Open):** https://github.com/qnx/codelabs/pull/152
 
 ## What This Codelab Teaches
 A client having permission to `open()` a QNX device node does not mean it should be authorized to invoke every custom `devctl()` command. **QNX-TrustBoundary** walks developers through three diffable native C11 stages on genuine **QNX 8.0**:
